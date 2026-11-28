@@ -60,7 +60,7 @@ export async function recordAudit(manager: EntityManager, entry: AuditEntry): Pr
 		category: resource.category,
 		severity,
 		outcome,
-		source: actorType === 'cli' ? 'cli' : request ? 'web' : 'system',
+		source: actorType === 'cli' ? 'cli' : request?.apiKey ? 'api' : request ? 'web' : 'system',
 		ipAddress: meta.ip,
 		userAgent: meta.userAgent,
 		requestId: currentRequestId(),

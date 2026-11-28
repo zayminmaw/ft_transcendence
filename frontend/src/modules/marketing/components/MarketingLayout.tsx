@@ -8,6 +8,7 @@ const navigation = [
 	{ to: '/solutions', label: 'layout.nav.solutions' },
 	{ to: '/contact', label: 'layout.nav.contact' },
 	{ to: '/track', label: 'layout.nav.track' },
+	{ to: '/api-docs', label: 'layout.nav.apiDocs' },
 ] as const;
 const legalLinks = [
 	{ to: '/privacy', label: 'layout.legal.privacy' },

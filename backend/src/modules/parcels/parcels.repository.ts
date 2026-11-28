@@ -470,6 +470,23 @@ export class ParcelsRepository {
     }
   }
 
+  async cancelScheduled(
+    organizationId: string,
+    id: string,
+    audit: (manager: EntityManager, before: ParcelRecord) => Promise<void>,
+  ): Promise<{ status: 'deleted' } | { status: 'not_found' | 'wrong_status' }> {
+    return this.database.transaction(WRITES, async (manager) => {
+      const locked = await this.lock(manager, organizationId, id);
+      if (!locked) return { status: 'not_found' as const };
+      if (locked.status !== 'pickup_scheduled') return { status: 'wrong_status' as const };
+      const before = await this.findOne(manager, organizationId, id);
+      if (!before) return { status: 'not_found' as const };
+      await manager.query('DELETE FROM parcels WHERE id = ? AND organization_id = ?', [id, organizationId]);
+      await audit(manager, before);
+      return { status: 'deleted' as const };
+    });
+  }
+
   // Any company's parcel, by its tracking number alone (unique across companies), for the public tracking page. A
   // draft hasn't been handed over yet, and a suspended company's parcels aren't shown.
   async track(trackingNumber: string): Promise<ParcelTracking | null> {

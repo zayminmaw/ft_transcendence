@@ -24,4 +24,12 @@ export const rbacRoutes: RouteObject[] = [
 			</RequirePermission>
 		),
 	},
+	{
+		path: 'rbac/api-keys',
+		element: (
+			<RequirePermission permission="admin.manage_users" label="workspace.nav.rbac">
+				<PeopleAccessPage tab="api-keys" />
+			</RequirePermission>
+		),
+	},
 ];

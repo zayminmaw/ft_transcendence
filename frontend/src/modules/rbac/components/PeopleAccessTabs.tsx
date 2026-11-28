@@ -36,6 +36,11 @@ export function PeopleAccessTabs({
 					{t('tabs.export')}
 				</NavLink>
 			)}
+			{can('admin.manage_users') && (
+				<NavLink to={companyPath('rbac/api-keys')} className={tabClass}>
+					{t('tabs.apiKeys')}
+				</NavLink>
+			)}
 		</nav>
 	);
 }

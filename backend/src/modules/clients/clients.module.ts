@@ -11,5 +11,6 @@ import { ClientsService } from './clients.service';
   imports: [AuditModule, RbacModule],
   controllers: [ClientsController],
   providers: [ClientsRepository, ClientsService],
+  exports: [ClientsService],
 })
 export class ClientsModule {}

@@ -12,7 +12,8 @@
 			"product": "Product",
 			"solutions": "Solutions",
 			"contact": "Plan your rollout",
-			"track": "Track a parcel"
+			"track": "Track a parcel",
+			"apiDocs": "Public API"
 		},
 		"legal": {
 			"privacy": "Privacy Policy",
@@ -280,6 +281,78 @@
 					"content": "We reserve the right to suspend or terminate access to accounts that violate these Terms or present operational and security risks to other tenants."
 				}
 			}
+		}
+	},
+	"apiDocs": {
+		"pageTitle": "Public API v1 — Transcend",
+		"heading": "Transcend Public API",
+		"intro": "Programmatic REST access to parcels, merchants, operational courier rosters, and fleet assets. Secured with organization-scoped API keys, fine-grained scopes, and per-key rate limiting.",
+		"openApiButton": "OpenAPI 3.1 JSON",
+		"manageKeysButton": "Manage API keys",
+		"baseUrlLabel": "Base URL:",
+		"authHeaderLabel": "Auth header:",
+		"rateLimitSummary": "Rate limits: 10–600 req/min per key · X-RateLimit-* headers on every response",
+		"endpointNavLabel": "Public API endpoints",
+		"tags": {
+			"Discovery": "Discovery",
+			"Parcels": "Parcels",
+			"Clients": "Clients",
+			"Drivers": "Drivers",
+			"Assets": "Assets"
+		},
+		"publicBadge": "Public",
+		"curlExample": "cURL example",
+		"copyCurl": "Copy",
+		"copied": "Copied",
+		"copyFailed": "Copy failed",
+		"endpoints": {
+			"info": "Returns Public API version, authentication header formats, documentation URLs, and supported scopes.",
+			"openapi": "Returns the complete machine-readable OpenAPI 3.1.0 specification in JSON format.",
+			"listParcels": "Lists parcels belonging to the API key's organization with search, queue filtering, sorting, and pagination.",
+			"getParcel": "Returns a single parcel's details, status event timeline, and proof-of-delivery links.",
+			"createParcel": "Creates a new parcel waybill (TRC-...) in pickup_scheduled status and records an audited API event.",
+			"updateParcelStatus": "Advances a parcel one valid step forward (picked_up, in_hub_sorted, failed_attempt, or returned_to_sender).",
+			"cancelParcel": "Cancels and removes a parcel while it is still in pickup_scheduled status (returns 409 once picked up).",
+			"listClients": "Lists merchant accounts in the API key's organization (operational fields only).",
+			"getClient": "Retrieves a single merchant account belonging to the API key's organization.",
+			"createClient": "Registers a new merchant account in the API key's organization.",
+			"updateClient": "Partially updates an existing merchant account's contact, pickup, or billing address fields.",
+			"listDrivers": "Lists active and inactive drivers with operational dispatch status and capacity (HR/payroll fields omitted).",
+			"listAssets": "Lists fleet vehicles and equipment with current condition and custody holder."
+		},
+		"console": {
+			"title": "Try this endpoint",
+			"subtitle": "Send a live request against this server. Your API key stays in memory for this tab only.",
+			"apiKeyLabel": "X-API-Key",
+			"queryLabel": "Query string",
+			"bodyLabel": "JSON request body",
+			"sendButton": "Send request",
+			"sending": "Sending…",
+			"invalidJson": "Request body must be valid JSON.",
+			"networkError": "Request failed to reach the API server."
+		},
+		"scopesTitle": "API key scopes",
+		"scopeCol": "Scope",
+		"descriptionCol": "Access granted",
+		"scopes": {
+			"parcelsRead": "Read parcel lists, waybill details, and event timelines.",
+			"parcelsWrite": "Create parcels, move lifecycle status, and cancel pickup_scheduled parcels.",
+			"clientsRead": "Read merchant accounts in the organization.",
+			"clientsWrite": "Create and update merchant accounts.",
+			"driversRead": "Read operational courier rosters (excludes HR, national IDs, and payroll).",
+			"assetsRead": "Read fleet vehicles and equipment."
+		},
+		"errorsTitle": "Standard error codes",
+		"statusCol": "Status",
+		"codeCol": "Code",
+		"errors": {
+			"required": "Missing X-API-Key or Authorization: ApiKey header.",
+			"invalid": "Malformed or unknown API key.",
+			"revoked": "API key was revoked by a tenant administrator.",
+			"expired": "API key has passed its expiration timestamp.",
+			"scope": "API key does not include the scope required by this endpoint.",
+			"cannotCancel": "Only parcels still in pickup_scheduled status can be deleted.",
+			"rateLimit": "Per-key or per-IP minute limit exceeded; inspect Retry-After."
 		}
 	},
 	"notFound": {

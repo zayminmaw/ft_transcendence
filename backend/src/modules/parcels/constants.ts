@@ -88,3 +88,7 @@ export const PARCEL_PROOF_TYPE = {
   code: 'PARCEL_PROOF_TYPE',
 };
 export const PARCEL_PROOF_KIND = { message: 'There is no such proof of delivery.', code: 'PARCEL_PROOF_KIND' };
+export const PARCEL_CANNOT_CANCEL = {
+  message: 'Only parcels still in pickup_scheduled status can be cancelled.',
+  code: 'PARCEL_CANNOT_CANCEL',
+};

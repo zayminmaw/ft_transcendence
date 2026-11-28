@@ -3,13 +3,16 @@ import { retryServerErrors } from '@services/api-client';
 import { tenantQueryKey } from '@utils/query-keys';
 import {
 	changeMemberRole,
+	createApiKey,
 	createInvite,
 	createMember,
+	listApiKeys,
 	listAssignableRoles,
 	listInvites,
 	listMembers,
 	listRoleOverview,
 	resetMemberPassword,
+	revokeApiKey,
 	revokeInvite,
 	setMemberActive,
 } from './api';
@@ -99,5 +102,31 @@ export function useRevokeInvite() {
 		mutationFn: revokeInvite,
 		onSettled: () =>
 			queryClient.invalidateQueries({ queryKey: tenantQueryKey('members', 'invites') }),
+	});
+}
+
+export function useApiKeys() {
+	return useQuery({
+		queryKey: tenantQueryKey('api-keys'),
+		queryFn: listApiKeys,
+		retry: retryServerErrors,
+	});
+}
+
+export function useCreateApiKey() {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: createApiKey,
+		// The response contains the one-time raw API key: never retain it in query cache.
+		gcTime: 0,
+		onSuccess: () => queryClient.invalidateQueries({ queryKey: tenantQueryKey('api-keys') }),
+	});
+}
+
+export function useRevokeApiKey() {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: revokeApiKey,
+		onSettled: () => queryClient.invalidateQueries({ queryKey: tenantQueryKey('api-keys') }),
 	});
 }

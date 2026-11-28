@@ -9,6 +9,7 @@ import { shownName, useCurrentWorkspace, useRoleName } from '@modules/auth';
 import { ApiError } from '@services/api-client';
 import { formatDate, formatNumber } from '@utils/format';
 import type { CreateInviteResponse, Member } from '../api';
+import { ApiKeysOverview } from '../components/ApiKeysOverview';
 import { CompanyDataExport } from '../components/CompanyDataExport';
 import { CreateInviteDialog } from '../components/CreateInviteDialog';
 import { InviteCreatedDialog } from '../components/InviteCreatedDialog';
@@ -23,7 +24,7 @@ import { useInvites, useMembers } from '../hooks';
 export function PeopleAccessPage({
 	tab = 'members',
 }: {
-	tab?: 'members' | 'invites' | 'roles' | 'export';
+	tab?: 'members' | 'invites' | 'roles' | 'export' | 'api-keys';
 }) {
 	const { t, i18n } = useTranslation('rbac');
 	const companyPath = useCompanyPath();
@@ -190,7 +191,9 @@ export function PeopleAccessPage({
 								? t('invites.title')
 								: tab === 'export'
 									? t('export.title')
-									: t('table.title')}
+									: tab === 'api-keys'
+										? t('apiKeys.title')
+										: t('table.title')}
 					</h2>
 					<p className="mt-1 text-xs text-[var(--color-slate)]">
 						{tab === 'roles'
@@ -199,7 +202,9 @@ export function PeopleAccessPage({
 								? t('invites.description', { company })
 								: tab === 'export'
 									? t('export.description', { company })
-									: t('table.description')}
+									: tab === 'api-keys'
+										? t('apiKeys.description', { company })
+										: t('table.description')}
 					</p>
 				</div>
 				<PeopleAccessTabs
@@ -214,6 +219,8 @@ export function PeopleAccessPage({
 					<InvitesOverview />
 				) : tab === 'export' ? (
 					<CompanyDataExport slug={workspace?.slug} />
+				) : tab === 'api-keys' ? (
+					<ApiKeysOverview company={company} />
 				) : (
 					<Table
 						caption={t('table.title')}

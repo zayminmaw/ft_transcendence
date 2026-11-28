@@ -84,6 +84,7 @@
 		"session": "session",
 		"member": "member",
 		"member_invite": "invite link",
+		"api_key": "API key",
 		"tenant": "company",
 		"tenant_administrator": "company administrator",
 		"audit_log": "audit trail",
@@ -213,7 +214,11 @@
 		"totalCashDropped": "Cash handed in",
 		"discrepancyAmount": "Difference",
 		"balanceAfter": "Balance after",
-		"settlementStatus": "Handover status"
+		"settlementStatus": "Handover status",
+		"keyPrefix": "Key prefix",
+		"scopes": "Scopes",
+		"rateLimitPerMinute": "Rate limit (/min)",
+		"revokedAt": "Revoked at"
 	},
 	"values": {
 		"empty": "empty",
@@ -244,6 +249,7 @@
 		"assets": "Assets",
 		"audit": "Audit trail",
 		"insights": "Activity page",
-		"export": "Data export"
+		"export": "Data export",
+		"public_api": "Public API"
 	}
 }
