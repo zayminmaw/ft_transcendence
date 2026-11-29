@@ -126,3 +126,58 @@ export function downloadCompanyExport({
 			: `${safeSlug}-${section}-${dateStamp}.csv`;
 	return apiDownload(`company-export?${params.toString()}`, fallback);
 }
+
+export const PUBLIC_API_SCOPES = [
+	'parcels:read',
+	'parcels:write',
+	'clients:read',
+	'clients:write',
+	'drivers:read',
+	'assets:read',
+] as const;
+
+export type PublicApiScope = (typeof PUBLIC_API_SCOPES)[number];
+export type ApiKeyStatus = 'active' | 'expired' | 'revoked';
+
+export type ApiKeyItem = {
+	id: string;
+	name: string;
+	keyPrefix: string;
+	scopes: PublicApiScope[];
+	rateLimitPerMinute: number;
+	status: ApiKeyStatus;
+	createdBy: { userId: string; username: string; displayName: string | null };
+	lastUsedAt: string | null;
+	expiresAt: string | null;
+	revokedAt: string | null;
+	createdAt: string;
+};
+
+export type CreateApiKeyValues = {
+	name: string;
+	scopes: PublicApiScope[];
+	rateLimitPerMinute: number;
+	expiresInDays: number | null;
+};
+
+export type CreateApiKeyResponse = {
+	apiKey: ApiKeyItem;
+	key: string;
+};
+
+export function listApiKeys() {
+	return apiRequest<ApiKeyItem[]>('api-keys');
+}
+
+export function createApiKey(values: CreateApiKeyValues) {
+	return apiRequest<CreateApiKeyResponse>('api-keys', {
+		method: 'POST',
+		body: JSON.stringify(values),
+	});
+}
+
+export function revokeApiKey(apiKeyId: string) {
+	return apiRequest<void>(`api-keys/${encodeURIComponent(apiKeyId)}`, {
+		method: 'DELETE',
+	});
+}

@@ -11,5 +11,6 @@ import { DriversService } from './drivers.service';
   imports: [AuditModule, RbacModule],
   controllers: [DriversController],
   providers: [DriversRepository, DriversService],
+  exports: [DriversService],
 })
 export class DriversModule {}

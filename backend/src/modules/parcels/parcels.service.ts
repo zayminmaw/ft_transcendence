@@ -8,7 +8,7 @@ import { PendingCodService } from '../billing';
 import { PermissionsRepository } from '../rbac';
 import { IMAGE_TYPES, StorageService, type UploadedFileInput } from '../storage';
 import {
-  PARCEL_CLIENT_UNAVAILABLE, PARCEL_COD_MISMATCH, PARCEL_DRIVER_UNAVAILABLE, PARCEL_NOT_FOUND, PARCEL_NOT_YOUR_PARCEL,
+  PARCEL_CANNOT_CANCEL, PARCEL_CLIENT_UNAVAILABLE, PARCEL_COD_MISMATCH, PARCEL_DRIVER_UNAVAILABLE, PARCEL_NOT_FOUND, PARCEL_NOT_YOUR_PARCEL,
   PARCEL_PROOF_KIND, PARCEL_PROOF_MISSING, PARCEL_PROOF_TYPE,
   PARCEL_WRONG_STATUS, PROOF_FILES, PROOF_KINDS, type ProofKind, TRACKING_NOT_FOUND, TRACKING_PATTERN,
 } from './constants';
@@ -156,6 +156,29 @@ export class ParcelsService {
       this.auditStep(actor, 'assign'),
     );
     return savedParcel(result);
+  }
+
+  // Cancels a parcel that has not yet been picked up (preserves financial & delivery integrity for active shipments).
+  async cancelScheduled(actor: ParcelsActor, id: string): Promise<void> {
+    requireId(id);
+    const result = await this.parcels.cancelScheduled(
+      actor.tenant.organizationId,
+      id,
+      (manager, before) => this.audit.record(manager, {
+        module: 'parcels',
+        action: 'delete',
+        resourceType: 'parcel',
+        recordId: before.id,
+        resourceLabel: before.trackingNumber,
+        organizationId: actor.tenant.organizationId,
+        actorId: actor.userId,
+        before: auditSnapshot(before),
+        after: null,
+        meta: actor.meta,
+      }),
+    );
+    if (result.status === 'not_found') throw new NotFoundException(PARCEL_NOT_FOUND);
+    if (result.status === 'wrong_status') throw new ConflictException(PARCEL_CANNOT_CANCEL);
   }
 
   // One file of the proof of a parcel out for delivery, replacing the one before. The file is written first, so it is

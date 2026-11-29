@@ -83,6 +83,7 @@
 		"session": "เซสชัน",
 		"member": "สมาชิก",
 		"member_invite": "ลิงก์เชิญ",
+		"api_key": "คีย์ API",
 		"tenant": "บริษัท",
 		"tenant_administrator": "ผู้ดูแลบริษัท",
 		"audit_log": "บันทึกการตรวจสอบ",
@@ -212,7 +213,11 @@
 		"totalCashDropped": "เงินสดที่นำส่ง",
 		"discrepancyAmount": "ส่วนต่าง",
 		"balanceAfter": "ยอดคงเหลือหลังรายการ",
-		"settlementStatus": "สถานะการนำส่งเงิน"
+		"settlementStatus": "สถานะการนำส่งเงิน",
+		"keyPrefix": "คำนำหน้าคีย์",
+		"scopes": "ขอบเขตสิทธิ์",
+		"rateLimitPerMinute": "ขีดจำกัดอัตรา (/นาที)",
+		"revokedAt": "เวลาที่เพิกถอน"
 	},
 	"values": {
 		"empty": "ว่าง",
@@ -243,6 +248,7 @@
 		"assets": "ทรัพย์สิน",
 		"audit": "บันทึกการตรวจสอบ",
 		"insights": "หน้ากิจกรรม",
-		"export": "การส่งออกข้อมูล"
+		"export": "การส่งออกข้อมูล",
+		"public_api": "Public API"
 	}
 }

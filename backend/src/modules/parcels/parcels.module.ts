@@ -19,5 +19,6 @@ import { TrackingThrottlerGuard } from './tracking.throttler';
   imports: [AuditModule, BillingModule, StorageModule, RbacModule, OrganizationsModule],
   controllers: [ParcelsController, TrackingController],
   providers: [ParcelsRepository, ParcelsService, TrackingThrottlerGuard, ParcelAccessGuard],
+  exports: [ParcelsService],
 })
 export class ParcelsModule {}

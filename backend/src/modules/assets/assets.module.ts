@@ -10,5 +10,6 @@ import { AssetsService } from './assets.service';
   imports: [AuditModule],
   controllers: [AssetsController],
   providers: [AssetsRepository, AssetsService],
+  exports: [AssetsService],
 })
 export class AssetsModule {}

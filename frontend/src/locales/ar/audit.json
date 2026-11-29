@@ -88,6 +88,7 @@
 		"session": "الجلسة",
 		"member": "العضو",
 		"member_invite": "رابط الدعوة",
+		"api_key": "مفتاح API",
 		"tenant": "الشركة",
 		"tenant_administrator": "مسؤول الشركة",
 		"audit_log": "سجل التدقيق",
@@ -217,7 +218,11 @@
 		"totalCashDropped": "النقد المسلَّم",
 		"discrepancyAmount": "الفرق",
 		"balanceAfter": "الرصيد بعد القيد",
-		"settlementStatus": "حالة التسليم"
+		"settlementStatus": "حالة التسليم",
+		"keyPrefix": "بادئة المفتاح",
+		"scopes": "النطاقات",
+		"rateLimitPerMinute": "حد المعدل (/دقيقة)",
+		"revokedAt": "تاريخ الإلغاء"
 	},
 	"values": {
 		"empty": "فارغ",
@@ -248,6 +253,7 @@
 		"assets": "الأصول",
 		"audit": "سجل التدقيق",
 		"insights": "صفحة النشاط",
-		"export": "تصدير البيانات"
+		"export": "تصدير البيانات",
+		"public_api": "واجهة API العامة"
 	}
 }

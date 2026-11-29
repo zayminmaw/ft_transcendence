@@ -20,8 +20,11 @@ export function configureApp(app: NestExpressApplication, corsOrigin: string) {
   app.setGlobalPrefix('api');
   app.enableCors({
     origin: corsOrigin,
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Organization-Id', REQUEST_ID_HEADER],
-    exposedHeaders: [REQUEST_ID_HEADER, 'Content-Disposition'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Organization-Id', 'X-API-Key', REQUEST_ID_HEADER],
+    exposedHeaders: [
+      REQUEST_ID_HEADER, 'Content-Disposition',
+      'X-RateLimit-Limit', 'X-RateLimit-Remaining', 'X-RateLimit-Reset', 'Retry-After',
+    ],
   });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
 }

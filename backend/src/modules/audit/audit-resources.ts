@@ -44,6 +44,12 @@ export const AUDIT_RESOURCES: Record<string, AuditResource> = {
 		fields: { email: 'maskEmail', role: 'plain', expiresAt: 'plain' },
 		viewPermission: 'admin.manage_users',
 	},
+	// Tenant-scoped Public API key metadata. Raw keys and hashes are never audited.
+	api_key: {
+		category: 'security',
+		fields: { name: 'plain', keyPrefix: 'plain', scopes: 'plain', rateLimitPerMinute: 'plain', expiresAt: 'plain', revokedAt: 'plain' },
+		viewPermission: 'admin.manage_users',
+	},
 	// One person saving another as a contact; no live notification.
 	contact: { category: 'data', fields: { contactUserId: 'plain' } },
 	tenant: {

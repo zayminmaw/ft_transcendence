@@ -24,6 +24,7 @@ import { PlatformModule } from './modules/platform';
 import { StorageModule } from './modules/storage';
 import { InsightsModule } from './modules/insights';
 import { CompanyExportModule } from './modules/export';
+import { PublicApiModule } from './modules/public-api';
 
 @Module({
   imports: [
@@ -40,7 +41,7 @@ import { CompanyExportModule } from './modules/export';
     }),
     AuthModule, FortyTwoModule, RbacModule, OrganizationsModule, MembersModule, ContactsModule, ClientsModule,
     DriversModule, AssetsModule, ParcelsModule, BillingModule,
-    NotificationsModule, PlatformModule, StorageModule, InsightsModule, CompanyExportModule,
+    NotificationsModule, PlatformModule, StorageModule, InsightsModule, CompanyExportModule, PublicApiModule,
   ],
   controllers: [HealthController],
   providers: [
