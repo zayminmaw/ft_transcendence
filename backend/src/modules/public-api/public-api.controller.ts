@@ -60,21 +60,21 @@ export class PublicApiController {
   // --- Parcels ---
 
   @Get('parcels')
-  @UseGuards(ApiKeyGuard, PublicApiRateLimitGuard)
+  @UseGuards(ApiKeyGuard)
   @RequireApiScope('parcels:read')
   listParcels(@Query() query: ListParcelsQueryDto, @Req() request: AuthenticatedRequest) {
     return this.parcels.list(apiTenant(request), query);
   }
 
   @Get('parcels/:parcelId')
-  @UseGuards(ApiKeyGuard, PublicApiRateLimitGuard)
+  @UseGuards(ApiKeyGuard)
   @RequireApiScope('parcels:read')
   getParcel(@Param('parcelId') id: string, @Req() request: AuthenticatedRequest) {
     return this.parcels.get(apiTenant(request), id, request.apiKey!.createdByUserId, false);
   }
 
   @Post('parcels')
-  @UseGuards(ApiKeyGuard, PublicApiRateLimitGuard)
+  @UseGuards(ApiKeyGuard)
   @RequireApiScope('parcels:write')
   createParcel(@Body() body: CreateParcelDto, @Req() request: AuthenticatedRequest) {
     return this.parcels.create(apiActor(request), body);
@@ -82,7 +82,7 @@ export class PublicApiController {
 
   @Patch('parcels/:parcelId/status')
   @HttpCode(200)
-  @UseGuards(ApiKeyGuard, PublicApiRateLimitGuard)
+  @UseGuards(ApiKeyGuard)
   @RequireApiScope('parcels:write')
   updateParcelStatus(@Param('parcelId') id: string, @Body() body: StatusMoveDto, @Req() request: AuthenticatedRequest) {
     return this.parcels.move(apiActor(request), id, body);
@@ -90,7 +90,7 @@ export class PublicApiController {
 
   @Delete('parcels/:parcelId')
   @HttpCode(204)
-  @UseGuards(ApiKeyGuard, PublicApiRateLimitGuard)
+  @UseGuards(ApiKeyGuard)
   @RequireApiScope('parcels:write')
   cancelParcel(@Param('parcelId') id: string, @Req() request: AuthenticatedRequest) {
     return this.parcels.cancelScheduled(apiActor(request), id);
@@ -99,21 +99,21 @@ export class PublicApiController {
   // --- Clients (Merchants) ---
 
   @Get('clients')
-  @UseGuards(ApiKeyGuard, PublicApiRateLimitGuard)
+  @UseGuards(ApiKeyGuard)
   @RequireApiScope('clients:read')
   listClients(@Query() query: ListClientsQueryDto, @Req() request: AuthenticatedRequest) {
     return this.clients.list(apiTenant(request), query);
   }
 
   @Get('clients/:clientId')
-  @UseGuards(ApiKeyGuard, PublicApiRateLimitGuard)
+  @UseGuards(ApiKeyGuard)
   @RequireApiScope('clients:read')
   getClient(@Param('clientId') id: string, @Req() request: AuthenticatedRequest) {
     return this.clients.get(apiTenant(request), id);
   }
 
   @Post('clients')
-  @UseGuards(ApiKeyGuard, PublicApiRateLimitGuard)
+  @UseGuards(ApiKeyGuard)
   @RequireApiScope('clients:write')
   createClient(@Body() body: CreateClientDto, @Req() request: AuthenticatedRequest) {
     return this.clients.create(apiActor(request), body);
@@ -121,7 +121,7 @@ export class PublicApiController {
 
   @Patch('clients/:clientId')
   @HttpCode(200)
-  @UseGuards(ApiKeyGuard, PublicApiRateLimitGuard)
+  @UseGuards(ApiKeyGuard)
   @RequireApiScope('clients:write')
   updateClient(@Param('clientId') id: string, @Body() body: UpdateClientDto, @Req() request: AuthenticatedRequest) {
     return this.clients.update(apiActor(request), id, body);
@@ -130,7 +130,7 @@ export class PublicApiController {
   // --- Drivers (operational view only; payroll/compliance/personal IDs excluded) ---
 
   @Get('drivers')
-  @UseGuards(ApiKeyGuard, PublicApiRateLimitGuard)
+  @UseGuards(ApiKeyGuard)
   @RequireApiScope('drivers:read')
   listDrivers(@Query() query: ListDriversQueryDto, @Req() request: AuthenticatedRequest) {
     return this.drivers.list(apiTenant(request), query);
@@ -139,10 +139,9 @@ export class PublicApiController {
   // --- Fleet Assets ---
 
   @Get('assets')
-  @UseGuards(ApiKeyGuard, PublicApiRateLimitGuard)
+  @UseGuards(ApiKeyGuard)
   @RequireApiScope('assets:read')
   listAssets(@Query() query: ListAssetsQueryDto, @Req() request: AuthenticatedRequest) {
     return this.assets.list(apiTenant(request), query);
   }
 }
-

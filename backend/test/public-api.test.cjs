@@ -467,3 +467,42 @@ test('Public API enforces per-key rate limiting with standard headers and 429 Re
   assert.equal(blocked.headers['x-ratelimit-remaining'], '0');
   assert.ok(Number(blocked.headers['retry-after']) >= 1);
 });
+
+test('failed key authentication is throttled by IP before further database lookups and recovers next minute', async (t) => {
+  const { server, repo } = await setupPublicApiApp(t);
+  let lookups = 0;
+  const findByHash = repo.findByHash;
+  repo.findByHash = async (...args) => { lookups++; return findByHash(...args); };
+  const invalid = `trc_live_${'0'.repeat(48)}`;
+  for (let i = 0; i < 60; i++) {
+    const attempt = request(server).get('/api/v1/parcels');
+    if (i % 2 === 0) attempt.set('X-API-Key', invalid);
+    await attempt.expect(401);
+  }
+  assert.equal(lookups, 30);
+  const refused = await request(server).get('/api/v1/parcels').set('X-API-Key', invalid).expect(429);
+  assert.equal(refused.body.code, 'API_RATE_LIMIT_EXCEEDED');
+  assert.ok(Number(refused.headers['retry-after']) >= 1);
+  assert.equal(lookups, 30, 'the blocked attempt must not hit the repository');
+  await request(server).get('/api/v1/parcels').set('X-Forwarded-For', '198.51.100.12').set('X-API-Key', invalid).expect(401);
+  assert.equal(lookups, 31);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 60_001 });
+  await request(server).get('/api/v1/parcels').set('X-API-Key', invalid).expect(401);
+  assert.equal(lookups, 32);
+});
+
+test('scope refusals consume the key budget without capping healthy keys at the IP failure limit', async (t) => {
+  const { server } = await setupPublicApiApp(t);
+  const token = await tokenFor(server, 'meridian_admin');
+  const restricted = (await as(request(server).post('/api/api-keys'), token, '1')
+    .send({ name: 'Client only', scopes: ['clients:read'], rateLimitPerMinute: 10 }).expect(201)).body.key;
+  for (let i = 1; i <= 10; i++) {
+    const refused = await request(server).get('/api/v1/parcels').set('X-API-Key', restricted).expect(403);
+    assert.equal(refused.body.code, 'API_KEY_INSUFFICIENT_SCOPE');
+    assert.equal(refused.headers['x-ratelimit-remaining'], String(10 - i));
+  }
+  await request(server).get('/api/v1/parcels').set('X-API-Key', restricted).expect(429);
+  const healthy = (await as(request(server).post('/api/api-keys'), token, '1')
+    .send({ name: 'Healthy', scopes: ['parcels:read'], rateLimitPerMinute: 120 }).expect(201)).body.key;
+  for (let i = 0; i < 61; i++) await request(server).get('/api/v1/parcels').set('X-API-Key', healthy).expect(200);
+});

@@ -40,7 +40,8 @@ export function buildOpenApiSpec() {
       description:
         'Organization-scoped REST API for integrating external storefronts, ERPs, and warehouse systems with Transcend. '
         + 'Authenticate with a Tenant Admin API key via `X-API-Key` or `Authorization: ApiKey <key>`. '
-        + 'All endpoints enforce per-key rate limits and strict multi-tenant isolation.',
+        + 'Authenticated requests, including scope refusals, enforce per-key rate limits and strict multi-tenant isolation. '
+        + 'Failed authentication is limited to 60 attempts per minute per IP; discovery endpoints are IP rate-limited.',
     },
     servers: [{ url: '/api/v1', description: 'Current host (HTTPS)' }],
     tags: [

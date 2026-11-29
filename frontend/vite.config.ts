@@ -28,7 +28,8 @@ export default defineConfig(({ mode }) => {
 				usePolling: env.WATCH_USE_POLLING === 'true',
 			},
 			proxy: {
-				'/api': {
+				// Match the API path boundary so frontend routes such as /api-docs still serve the SPA.
+				'^/api(?:/|$)': {
 					target: env.API_PROXY_TARGET || 'http://localhost:3000',
 					changeOrigin: true,
 				},

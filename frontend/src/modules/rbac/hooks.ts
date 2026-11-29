@@ -116,17 +116,21 @@ export function useApiKeys() {
 export function useCreateApiKey() {
 	const queryClient = useQueryClient();
 	return useMutation({
+		onMutate: () => ({ keysKey: tenantQueryKey('api-keys') }),
 		mutationFn: createApiKey,
 		// The response contains the one-time raw API key: never retain it in query cache.
 		gcTime: 0,
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: tenantQueryKey('api-keys') }),
+		onSettled: (_data, _error, _values, context) =>
+			context && queryClient.invalidateQueries({ queryKey: context.keysKey }),
 	});
 }
 
 export function useRevokeApiKey() {
 	const queryClient = useQueryClient();
 	return useMutation({
+		onMutate: () => ({ keysKey: tenantQueryKey('api-keys') }),
 		mutationFn: revokeApiKey,
-		onSettled: () => queryClient.invalidateQueries({ queryKey: tenantQueryKey('api-keys') }),
+		onSettled: (_data, _error, _values, context) =>
+			context && queryClient.invalidateQueries({ queryKey: context.keysKey }),
 	});
 }

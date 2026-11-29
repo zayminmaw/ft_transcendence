@@ -47,6 +47,8 @@ Authorization: ApiKey trc_live_<48-hex-characters>
 
 ## Rate Limiting
 
+Failed key authentication is limited to 60 attempts per minute per visitor IP. Further attempts return `429` before another key lookup until that window resets. Authenticated requests, including insufficient-scope refusals, consume the key's configured budget. Successful authentication does not consume the IP failure budget.
+
 Every Public API response includes standard rate-limit headers for the current 60-second window:
 
 | Header | Description |
