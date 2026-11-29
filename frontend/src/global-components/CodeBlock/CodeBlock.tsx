@@ -26,7 +26,7 @@ export function CodeBlock({
 		return (
 			<div className="flex flex-col gap-1.5">
 				{label && <p className="text-xs font-medium text-[var(--color-slate)]">{label}</p>}
-				<div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[var(--color-graphite)] p-3.5 text-white">
+				<div className="flex flex-wrap items-center gap-2 rounded-2xl bg-neutral p-3.5 text-neutral-content">
 					<code
 						dir="ltr"
 						className="min-w-0 flex-1 break-all font-mono text-xs select-all"
@@ -39,8 +39,8 @@ export function CodeBlock({
 							label={copyLabel}
 							copiedLabel={copiedLabel}
 							ariaLabel={copyAriaLabel}
-							className="btn btn-sm min-h-8 min-w-16 border-0 bg-white text-[var(--color-ink)] hover:bg-base-200"
-							statusClassName="text-xs text-white/80"
+							className="btn btn-sm min-h-8 min-w-16 border-0 bg-base-100 text-base-content hover:bg-base-200"
+							statusClassName="text-xs text-neutral-content/80"
 						/>
 					)}
 				</div>
@@ -72,7 +72,7 @@ export function CodeBlock({
 			<pre
 				dir="ltr"
 				tabIndex={0}
-				className={`overflow-auto rounded-2xl bg-[var(--color-graphite)] p-4 font-mono text-xs leading-relaxed text-white ${maxHeightClassName}`}
+				className={`overflow-auto rounded-2xl bg-neutral p-4 font-mono text-xs leading-relaxed text-neutral-content ${maxHeightClassName}`}
 			>
 				<code>{code}</code>
 			</pre>

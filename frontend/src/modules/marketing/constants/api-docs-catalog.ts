@@ -261,4 +261,3 @@ export function buildCurlExample(
 	}
 	return lines.join(' \\\n');
 }
-

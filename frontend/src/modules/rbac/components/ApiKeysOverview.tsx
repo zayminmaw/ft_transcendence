@@ -152,10 +152,7 @@ export function ApiKeysOverview({ company }: { company: string }) {
 					</p>
 				</div>
 				<div className="flex flex-wrap items-center gap-2">
-					<Link
-						to="/api-docs"
-						className="btn btn-sm rounded-xl border-0 bg-[var(--color-volt-lime)] text-[var(--color-ink)] hover:brightness-95"
-					>
+					<Link to="/api-docs" className="btn btn-accent btn-sm rounded-xl">
 						{t('apiKeys.openDocs')}
 					</Link>
 					<Button className="btn-sm" onClick={() => setCreateOpen(true)}>

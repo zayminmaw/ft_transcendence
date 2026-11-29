@@ -35,7 +35,7 @@ export function ApiEndpointCatalog({
 											onClick={() => onSelect(item)}
 											className={`flex w-full items-center gap-2.5 rounded-xl border px-3 py-2 text-start text-sm transition-colors ${
 												active
-													? 'border-[var(--color-ink)] bg-base-100 font-medium'
+													? 'border-base-content bg-base-100 font-medium'
 													: 'border-transparent hover:border-base-300 hover:bg-base-100/70'
 											}`}
 										>
@@ -57,4 +57,3 @@ export function ApiEndpointCatalog({
 		</nav>
 	);
 }
-

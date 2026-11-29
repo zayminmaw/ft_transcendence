@@ -158,7 +158,7 @@ export function ApiTryItConsole({
 						value={apiKey}
 						onChange={(event) => onApiKeyChange(event.target.value)}
 						placeholder="trc_live_..."
-						className="font-mono text-xs"
+						className="grow font-mono text-xs text-base-content"
 					/>
 				)}
 

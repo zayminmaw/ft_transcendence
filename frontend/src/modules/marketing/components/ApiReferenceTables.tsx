@@ -24,9 +24,7 @@ export function ApiReferenceTables() {
 		{
 			key: 'description',
 			header: t('apiDocs.descriptionCol'),
-			cell: (row) => (
-				<span className="text-xs text-[var(--color-charcoal)]">{t(row.key)}</span>
-			),
+			cell: (row) => <span className="text-xs text-base-content/80">{t(row.key)}</span>,
 		},
 	];
 
@@ -48,9 +46,7 @@ export function ApiReferenceTables() {
 		{
 			key: 'description',
 			header: t('apiDocs.descriptionCol'),
-			cell: (row) => (
-				<span className="text-xs text-[var(--color-charcoal)]">{t(row.key)}</span>
-			),
+			cell: (row) => <span className="text-xs text-base-content/80">{t(row.key)}</span>,
 		},
 	];
 
@@ -78,4 +74,3 @@ export function ApiReferenceTables() {
 		</section>
 	);
 }
-

@@ -48,7 +48,7 @@ export function ApiDocsPage() {
 							<h1 className="text-4xl font-semibold tracking-tight md:text-5xl">
 								{t('apiDocs.heading')}
 							</h1>
-							<p className="mt-4 text-base leading-relaxed text-[var(--color-charcoal)]">
+							<p className="mt-4 text-base leading-relaxed text-base-content/80">
 								{t('apiDocs.intro')}
 							</p>
 						</div>
@@ -57,7 +57,7 @@ export function ApiDocsPage() {
 								href="/api/v1/openapi.json"
 								target="_blank"
 								rel="noreferrer"
-								className="btn rounded-xl border-0 bg-[var(--color-volt-lime)] text-[var(--color-ink)] hover:brightness-95"
+								className="btn btn-accent rounded-xl"
 							>
 								{t('apiDocs.openApiButton')}
 							</a>

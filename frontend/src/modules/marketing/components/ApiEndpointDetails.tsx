@@ -29,7 +29,7 @@ export function ApiEndpointDetails({
 					</span>
 				)}
 			</div>
-			<p className="text-sm text-[var(--color-charcoal)]">{t(endpoint.summaryKey)}</p>
+			<p className="text-sm text-base-content/80">{t(endpoint.summaryKey)}</p>
 			<CodeBlock
 				label={t('apiDocs.curlExample')}
 				code={curlCommand}
@@ -39,4 +39,3 @@ export function ApiEndpointDetails({
 		</article>
 	);
 }
-
