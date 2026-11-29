@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Button, Dialog, Table, useToast } from '@global-components';
 import type { TableColumn } from '@global-components';
+import { InspectChangesButton } from '@modules/audit';
 import { useCan } from '@modules/auth';
 import { formatDate, formatNumber } from '@utils/format';
 import type { ApiKeyItem, ApiKeyStatus, CreateApiKeyResponse } from '../api';
@@ -105,19 +106,25 @@ export function ApiKeysOverview({ company }: { company: string }) {
 		{
 			key: 'action',
 			header: t('table.action'),
-			cell: (item) =>
-				item.status === 'active' ? (
-					<button
-						type="button"
-						className="btn btn-ghost btn-sm text-error"
-						aria-label={t('apiKeys.revokeNamed', { name: item.name })}
-						onClick={() => setRevoking(item)}
-					>
-						{t('apiKeys.revoke')}
-					</button>
-				) : (
-					<span className="text-[var(--color-slate)]">—</span>
-				),
+			cell: (item) => (
+				<div className="flex flex-wrap items-center gap-1">
+					<InspectChangesButton
+						resourceType="api_key"
+						recordId={item.id}
+						title={item.name}
+					/>
+					{item.status === 'active' && (
+						<button
+							type="button"
+							className="btn btn-ghost btn-sm text-error"
+							aria-label={t('apiKeys.revokeNamed', { name: item.name })}
+							onClick={() => setRevoking(item)}
+						>
+							{t('apiKeys.revoke')}
+						</button>
+					)}
+				</div>
+			),
 		},
 	];
 

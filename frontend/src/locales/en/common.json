@@ -8,6 +8,11 @@
 	"password": {
 		"show": "Show password"
 	},
+	"copy": {
+		"action": "Copy",
+		"copied": "Copied",
+		"failed": "Copy failed"
+	},
 	"dialog": {
 		"close": "Close dialog"
 	},
@@ -34,6 +39,7 @@
 			"assets": "Assets",
 			"audit": "Audit trail",
 			"insights": "Activity page",
+			"public_api": "Public API",
 			"unknown": "Workspace"
 		}
 	},

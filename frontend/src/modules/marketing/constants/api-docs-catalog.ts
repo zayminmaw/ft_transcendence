@@ -1,17 +1,28 @@
+import type { ParseKeys } from 'i18next';
+
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+export type ApiEndpointTag = 'Discovery' | 'Parcels' | 'Clients' | 'Drivers' | 'Assets';
 
 export type ApiEndpointDoc = {
 	id: string;
-	tag: 'Discovery' | 'Parcels' | 'Clients' | 'Drivers' | 'Assets';
+	tag: ApiEndpointTag;
 	method: HttpMethod;
 	path: string;
 	scope: string | null;
-	summaryKey: string;
+	summaryKey: ParseKeys<'marketing'>;
 	defaultPathParam?: { name: string; value: string };
 	defaultQuery?: string;
 	defaultBody?: string;
 	responseStatus: number;
 };
+
+export const PUBLIC_API_TAGS: ApiEndpointTag[] = [
+	'Discovery',
+	'Parcels',
+	'Clients',
+	'Drivers',
+	'Assets',
+];
 
 export const PUBLIC_API_ENDPOINTS: ApiEndpointDoc[] = [
 	{
@@ -187,16 +198,27 @@ export const PUBLIC_API_ENDPOINTS: ApiEndpointDoc[] = [
 	},
 ];
 
-export const API_SCOPES_DOC = [
+export type ApiScopeDocRow = {
+	scope: string;
+	key: ParseKeys<'marketing'>;
+};
+
+export const API_SCOPES_DOC: ApiScopeDocRow[] = [
 	{ scope: 'parcels:read', key: 'apiDocs.scopes.parcelsRead' },
 	{ scope: 'parcels:write', key: 'apiDocs.scopes.parcelsWrite' },
 	{ scope: 'clients:read', key: 'apiDocs.scopes.clientsRead' },
 	{ scope: 'clients:write', key: 'apiDocs.scopes.clientsWrite' },
 	{ scope: 'drivers:read', key: 'apiDocs.scopes.driversRead' },
 	{ scope: 'assets:read', key: 'apiDocs.scopes.assetsRead' },
-] as const;
+];
 
-export const API_ERROR_CODES_DOC = [
+export type ApiErrorCodeDocRow = {
+	status: number;
+	code: string;
+	key: ParseKeys<'marketing'>;
+};
+
+export const API_ERROR_CODES_DOC: ApiErrorCodeDocRow[] = [
 	{ status: 401, code: 'API_KEY_REQUIRED', key: 'apiDocs.errors.required' },
 	{ status: 401, code: 'API_KEY_INVALID', key: 'apiDocs.errors.invalid' },
 	{ status: 401, code: 'API_KEY_REVOKED', key: 'apiDocs.errors.revoked' },
@@ -204,4 +226,39 @@ export const API_ERROR_CODES_DOC = [
 	{ status: 403, code: 'API_KEY_INSUFFICIENT_SCOPE', key: 'apiDocs.errors.scope' },
 	{ status: 409, code: 'PARCEL_CANNOT_CANCEL', key: 'apiDocs.errors.cannotCancel' },
 	{ status: 429, code: 'API_RATE_LIMIT_EXCEEDED', key: 'apiDocs.errors.rateLimit' },
-] as const;
+];
+
+export function buildEndpointUrl(
+	endpoint: ApiEndpointDoc,
+	pathParamValue: string,
+	query: string,
+): string {
+	let resolved = endpoint.path;
+	if (endpoint.defaultPathParam) {
+		resolved = resolved.replace(
+			`:${endpoint.defaultPathParam.name}`,
+			encodeURIComponent(pathParamValue.trim() || endpoint.defaultPathParam.value),
+		);
+	}
+	const trimmedQuery = query.trim().replace(/^\?/, '');
+	return trimmedQuery ? `${resolved}?${trimmedQuery}` : resolved;
+}
+
+export function buildCurlExample(
+	origin: string,
+	endpoint: ApiEndpointDoc,
+	urlPath: string,
+	apiKey: string,
+	bodyText: string,
+): string {
+	const lines = [`curl -k -i -X ${endpoint.method} "${origin}${urlPath}"`];
+	if (endpoint.scope) {
+		lines.push(`  -H "X-API-Key: ${apiKey.trim() || 'trc_live_your_api_key'}"`);
+	}
+	if (endpoint.method === 'POST' || endpoint.method === 'PATCH') {
+		lines.push('  -H "Content-Type: application/json"');
+		lines.push(`  -d '${bodyText.replace(/'/g, "'\\''")}'`);
+	}
+	return lines.join(' \\\n');
+}
+
