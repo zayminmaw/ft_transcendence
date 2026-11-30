@@ -262,6 +262,7 @@ erDiagram
 | **Real-Time Live Updates & Audit Trail** | Socket.IO broadcasts of `CREATE`/`UPDATE`/`DELETE` events scoped by company and role permissions; append-only audit log viewer with change diffs and tiered retention. | `ataan`, `zmin`, `zabu-bak` |
 | **User Activity Insights Dashboard** | Privacy-preserving 7/30/90-day company analytics showing active members, visits, business changes, security events, accessible daily bar chart, and role/module breakdowns. | `wmin-kha` |
 | **Internationalization (i18n) & RTL** | Complete English, Arabic, and Thai translations across 13 namespaces, language switcher, automated parity script, and full Arabic RTL layout mirroring. | `wmin-kha`, `ataan` |
+| **Public API (v1) & Developer Portal** | Organization-scoped REST API (`/api/v1/*`) supporting `GET`, `POST`, `PUT`, `PATCH`, and `DELETE` across parcels, clients, drivers, and assets with SHA-256 hashed API keys, granular scopes, per-key rate limiting (`X-RateLimit-*` / `429`), OpenAPI 3.1.0 spec (`/api/v1/openapi.json`), Tenant Admin key management, and interactive `/api-docs` console. | `zabu-bak`, `wmin-kha`, `zmin`, `ataan` |
 
 ---
 
@@ -269,9 +270,9 @@ erDiagram
 
 ### Point Calculation Summary
 
-- **Major Modules (5 × 2 pts):** **10 points**
+- **Major Modules (6 × 2 pts):** **12 points**
 - **Minor Modules (9 × 1 pt):** **9 points**
-- **Total:** **19 points** (**14 mandatory points** + **5 bonus points**, reaching the maximum 5-point bonus cap)
+- **Total:** **21 points** (**14 mandatory points** + **5 bonus points** cap, with a 2-point safety margin)
 
 ### Module Breakdown & Justifications
 
@@ -291,6 +292,7 @@ erDiagram
 | 12 | **IV.3 User Management** | Advanced permissions system | Major | **2** | Courier operations separate dispatch, sorting, fleet, HR, finance, and administration to protect payroll and COD balances. Implemented via 8 roles, 30+ granular permission codes (`roles`, `permissions`, `role_permissions`, `user_roles`), `RolesGuard`, `ParcelAccessGuard` (`assigned_only` driver isolation), field-level API redaction, user management CRUD (`members/` with safe deactivation for audit integrity), and permission-driven frontend routes/menus (`RequirePermission`, `useCan`). | `wmin-kha`, `zmin`, `zabu-bak` |
 | 13 | **IV.3 User Management** | An organization system | Major | **2** | Multi-tenancy is the core SaaS model of Transcend—each courier company operates in strict logical isolation. Implemented via `platform/tenants*`, `organizations/`, and `members/`: platform admins create, edit, and suspend/reactivate organizations (preserving accounting/audit integrity) and assign/revoke tenant admins; tenant admins add/deactivate users; users switch workspaces and execute full tenant-scoped CRUD inside each organization. | `zmin`, `wmin-kha`, `zabu-bak` |
 | 14 | **IV.3 User Management** | User activity analytics and insights dashboard | Minor | **1** | Gives company administrators visibility into workspace adoption and security events without exposing personal surveillance logs. Implemented via `backend/src/modules/insights/` (`GET /api/activity-insights?range=7\|30\|90`, `company_activity_days` recorder) and `InsightsPage.tsx` with active/total member KPIs, visits, business changes, security event counters, an accessible daily bar chart (`DayBars.tsx`), and role/module breakdowns. | `wmin-kha` |
+| 15 | **IV.1 Web** | Implement a public API to interact with the database with a secured API key, rate limiting, documentation, and at least 5 endpoints | Major | **2** | Enables external storefronts, warehouses, and ERPs to integrate with Transcend programmatically. Implemented in `backend/src/modules/public-api/` (`1794009600000-PublicApiKeys.ts`) with **14 endpoints** under `/api/v1` covering `GET`, `POST`, `PUT`, `PATCH`, and `DELETE` across parcels, clients, drivers, and assets; SHA-256 hashed organization-scoped API keys (`X-API-Key` / `Authorization: ApiKey`) with 6 granular scopes and Tenant Admin management (`/app/:companySlug/rbac/api-keys`); per-key rate limiting (`10–600 req/min`, `X-RateLimit-*` headers, `429` + `Retry-After`); OpenAPI 3.1.0 spec (`GET /api/v1/openapi.json`), markdown reference (`.docs/Public-API.md`), and an interactive `/api-docs` documentation and live request console. | `zabu-bak`, `wmin-kha`, `zmin`, `ataan` |
 
 ---
 
@@ -337,6 +339,7 @@ erDiagram
 - [File Storage Guide](.docs/File-Storage.md)
 - [Company Contacts & Online Status](.docs/Contacts-and-Online-Status.md)
 - [Company Activity Insights](.docs/Activity-Insights.md)
+- [Public API Reference](.docs/Public-API.md)
 - [Design System Reference](DESIGN.md)
 
 ### AI Usage Disclosure

@@ -312,6 +312,23 @@ export function buildOpenApiSpec() {
             ...ERROR_RESPONSES,
           },
         },
+        put: {
+          tags: ['Clients'],
+          summary: 'Update a merchant account (PUT)',
+          description: 'Requires scope `clients:write`. Updates merchant contact, pickup, or billing address fields.',
+          security: API_KEY_SECURITY,
+          parameters: [{ name: 'clientId', in: 'path', required: true, schema: { type: 'string', pattern: '^[1-9]\\d*$' } }],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/UpdateClientRequest' } } },
+          },
+          responses: {
+            '200': { description: 'Updated merchant account.', headers: RATE_LIMIT_HEADERS },
+            '404': { description: 'Client not found in this organization.' },
+            '409': { description: 'Client code already exists in this organization.' },
+            ...ERROR_RESPONSES,
+          },
+        },
         patch: {
           tags: ['Clients'],
           summary: 'Update a merchant account',

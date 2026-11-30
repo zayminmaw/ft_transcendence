@@ -277,6 +277,7 @@ test('Public API discovery and OpenAPI 3.1.0 spec are publicly accessible with r
   assert.ok(spec.body.paths['/parcels/{parcelId}/status'].patch);
   assert.ok(spec.body.paths['/clients'].get);
   assert.ok(spec.body.paths['/clients'].post);
+  assert.ok(spec.body.paths['/clients/{clientId}'].put);
   assert.ok(spec.body.paths['/clients/{clientId}'].patch);
   assert.ok(spec.body.paths['/drivers'].get);
   assert.ok(spec.body.paths['/assets'].get);
@@ -426,6 +427,13 @@ test('Public API enforces API key auth, scopes, tenant isolation, synthetic role
     })
     .expect(201);
   assert.equal(newClient.body.clientCode, 'API-MRD-09');
+
+  const putClient = await request(server)
+    .put(`/api/v1/clients/${newClient.body.id}`)
+    .set('X-API-Key', rwKey)
+    .send({ contactPersonName: 'Rami Replaced' })
+    .expect(200);
+  assert.equal(putClient.body.contactPersonName, 'Rami Replaced');
 
   const updatedClient = await request(server)
     .patch(`/api/v1/clients/${newClient.body.id}`)

@@ -3,6 +3,7 @@ import type { HttpMethod } from '../constants/api-docs-catalog';
 const METHOD_STYLE: Record<HttpMethod, string> = {
 	GET: 'bg-sky-100 text-sky-900',
 	POST: 'bg-emerald-100 text-emerald-900',
+	PUT: 'bg-indigo-100 text-indigo-900',
 	PATCH: 'bg-amber-100 text-amber-900',
 	DELETE: 'bg-rose-100 text-rose-900',
 };
