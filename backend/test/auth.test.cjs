@@ -287,3 +287,14 @@ test('refusals from another site or another origin on the same host carry AUTH_F
     assert.equal(refused.body.message, 'Requests must come from this site.');
   }
 });
+
+test('session probe reports whether a refresh cookie is present without returning 401', async (t) => {
+  const { server } = await createAuthApp(t, await storeWithUsers());
+  const anonymous = await request(server).get('/api/auth/session').expect(200);
+  assert.deepEqual(anonymous.body, { active: false });
+  assert.equal(anonymous.headers['cache-control'], 'no-store');
+  const cookie = refreshCookie(await login(server, 'dana.saleh').expect(200)).value;
+  const present = await request(server).get('/api/auth/session')
+    .set('Cookie', `transcend_refresh=${encodeURIComponent(cookie)}`).expect(200);
+  assert.deepEqual(present.body, { active: true });
+});

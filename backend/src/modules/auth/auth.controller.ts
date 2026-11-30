@@ -70,6 +70,14 @@ export class AuthController {
   }
 
   @Public()
+  @Get('session')
+  @SkipThrottle({ login: true, loginIp: true, refresh: true, password: true })
+  session(@Req() request: Request) {
+    const token: unknown = request.cookies?.[REFRESH_COOKIE];
+    return { active: typeof token === 'string' && token.length > 0 };
+  }
+
+  @Public()
   @Post('refresh')
   @HttpCode(200)
   @UseGuards(SameOriginGuard)
