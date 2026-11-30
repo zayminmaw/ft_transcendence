@@ -105,10 +105,11 @@ export function useRevokeInvite() {
 	});
 }
 
-export function useApiKeys() {
+export function useApiKeys(enabled = true) {
 	return useQuery({
 		queryKey: tenantQueryKey('api-keys'),
 		queryFn: listApiKeys,
+		enabled,
 		retry: retryServerErrors,
 	});
 }
