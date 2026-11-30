@@ -329,6 +329,7 @@
 			"bodyLabel": "JSON request body",
 			"sendButton": "Send request",
 			"sending": "Sending…",
+			"apiKeyRequired": "Enter an API key to test this protected endpoint.",
 			"invalidJson": "Request body must be valid JSON.",
 			"networkError": "Request failed to reach the API server."
 		},
