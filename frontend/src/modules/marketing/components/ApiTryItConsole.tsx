@@ -91,7 +91,8 @@ export function ApiTryItConsole({
 	onDraftChange: (draft: TryItFormValues) => void;
 }) {
 	const { t } = useTranslation('marketing');
-	const hasJsonBody = endpoint.method === 'POST' || endpoint.method === 'PATCH';
+	const hasJsonBody =
+		endpoint.method === 'POST' || endpoint.method === 'PUT' || endpoint.method === 'PATCH';
 	const [liveResult, setLiveResult] = useState<LiveResult | null>(null);
 	const [networkError, setNetworkError] = useState<string | null>(null);
 
