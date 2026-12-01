@@ -1,6 +1,6 @@
 import type { ParseKeys } from 'i18next';
 
-export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export type ApiEndpointTag = 'Discovery' | 'Parcels' | 'Clients' | 'Drivers' | 'Assets';
 
 export type ApiEndpointDoc = {
@@ -159,6 +159,24 @@ export const PUBLIC_API_ENDPOINTS: ApiEndpointDoc[] = [
 		responseStatus: 201,
 	},
 	{
+		id: 'clients-put',
+		tag: 'Clients',
+		method: 'PUT',
+		path: '/api/v1/clients/:clientId',
+		scope: 'clients:write',
+		summaryKey: 'apiDocs.endpoints.replaceClient',
+		defaultPathParam: { name: 'clientId', value: '1' },
+		defaultBody: JSON.stringify(
+			{
+				contactPersonName: 'Tariq Mansour',
+				operationalNotes: 'Updated daily pickup window 14:00-17:00',
+			},
+			null,
+			2,
+		),
+		responseStatus: 200,
+	},
+	{
 		id: 'clients-update',
 		tag: 'Clients',
 		method: 'PATCH',
@@ -255,7 +273,7 @@ export function buildCurlExample(
 	if (endpoint.scope) {
 		lines.push(`  -H "X-API-Key: ${apiKey.trim() || 'trc_live_your_api_key'}"`);
 	}
-	if (endpoint.method === 'POST' || endpoint.method === 'PATCH') {
+	if (endpoint.method === 'POST' || endpoint.method === 'PUT' || endpoint.method === 'PATCH') {
 		lines.push('  -H "Content-Type: application/json"');
 		lines.push(`  -d '${bodyText.replace(/'/g, "'\\''")}'`);
 	}

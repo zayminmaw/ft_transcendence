@@ -20,14 +20,15 @@ const STATUS_BADGE: Record<ApiKeyStatus, string> = {
 export function ApiKeysOverview({ company }: { company: string }) {
 	const { t, i18n } = useTranslation('rbac');
 	const can = useCan();
+	const canManageUsers = can('admin.manage_users');
 	const { toast } = useToast();
-	const keys = useApiKeys();
+	const keys = useApiKeys(canManageUsers);
 	const revoke = useRevokeApiKey();
 	const [createOpen, setCreateOpen] = useState(false);
 	const [created, setCreated] = useState<CreateApiKeyResponse | null>(null);
 	const [revoking, setRevoking] = useState<ApiKeyItem | null>(null);
 
-	if (!can('admin.manage_users')) {
+	if (!canManageUsers) {
 		return (
 			<p role="alert" className="alert alert-soft text-sm">
 				{t('apiKeys.noAccess')}

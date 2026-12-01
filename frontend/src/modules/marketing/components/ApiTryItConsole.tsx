@@ -24,13 +24,20 @@ type LiveResult = {
 };
 
 type TryItFormValues = {
+	apiKey: string;
 	pathParam: string;
 	query: string;
 	bodyText: string;
 };
 
-function createTryItSchema(hasJsonBody: boolean) {
+function createTryItSchema(requiresApiKey: boolean, hasJsonBody: boolean) {
 	return z.object({
+		apiKey: requiresApiKey
+			? z
+					.string()
+					.trim()
+					.min(1, 'apiDocs.console.apiKeyRequired' satisfies ParseKeys<'marketing'>)
+			: z.string(),
 		pathParam: z.string(),
 		query: z.string(),
 		bodyText: hasJsonBody
@@ -88,10 +95,12 @@ export function ApiTryItConsole({
 	endpoint: ApiEndpointDoc;
 	apiKey: string;
 	onApiKeyChange: (value: string) => void;
-	onDraftChange: (draft: TryItFormValues) => void;
+	onDraftChange: (draft: Omit<TryItFormValues, 'apiKey'>) => void;
 }) {
 	const { t } = useTranslation('marketing');
-	const hasJsonBody = endpoint.method === 'POST' || endpoint.method === 'PATCH';
+	const requiresApiKey = Boolean(endpoint.scope);
+	const hasJsonBody =
+		endpoint.method === 'POST' || endpoint.method === 'PUT' || endpoint.method === 'PATCH';
 	const [liveResult, setLiveResult] = useState<LiveResult | null>(null);
 	const [networkError, setNetworkError] = useState<string | null>(null);
 
@@ -101,8 +110,9 @@ export function ApiTryItConsole({
 		handleSubmit,
 		formState: { errors, isSubmitting },
 	} = useForm<TryItFormValues>({
-		resolver: zodResolver(createTryItSchema(hasJsonBody)),
+		resolver: zodResolver(createTryItSchema(requiresApiKey, hasJsonBody)),
 		defaultValues: {
+			apiKey,
 			pathParam: endpoint.defaultPathParam?.value ?? '',
 			query: endpoint.defaultQuery ?? '',
 			bodyText: endpoint.defaultBody ?? '',
@@ -120,8 +130,8 @@ export function ApiTryItConsole({
 		setNetworkError(null);
 		setLiveResult(null);
 		const headers: Record<string, string> = { Accept: 'application/json' };
-		if (endpoint.scope && apiKey.trim()) {
-			headers['X-API-Key'] = apiKey.trim();
+		if (requiresApiKey && values.apiKey.trim()) {
+			headers['X-API-Key'] = values.apiKey.trim();
 		}
 		let payload: string | undefined;
 		if (hasJsonBody) {
@@ -136,6 +146,7 @@ export function ApiTryItConsole({
 		}
 	});
 
+	const apiKeyReg = register('apiKey');
 	const pathParamReg = register('pathParam');
 	const queryReg = register('query');
 	const bodyReg = register('bodyText');
@@ -150,15 +161,20 @@ export function ApiTryItConsole({
 			</div>
 
 			<form noValidate className="flex flex-col gap-4" onSubmit={onSubmit}>
-				{endpoint.scope && (
+				{requiresApiKey && (
 					<PasswordInput
 						label={t('apiDocs.console.apiKeyLabel')}
+						required
 						autoComplete="off"
 						spellCheck={false}
-						value={apiKey}
-						onChange={(event) => onApiKeyChange(event.target.value)}
 						placeholder="trc_live_..."
 						className="grow font-mono text-xs text-base-content"
+						error={fieldError(errors.apiKey?.message)}
+						{...apiKeyReg}
+						onChange={(event) => {
+							void apiKeyReg.onChange(event);
+							onApiKeyChange(event.target.value);
+						}}
 					/>
 				)}
 

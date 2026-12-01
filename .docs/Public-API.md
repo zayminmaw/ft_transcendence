@@ -39,7 +39,7 @@ Authorization: ApiKey trc_live_<48-hex-characters>
 | `parcels:read` | `GET /api/v1/parcels`, `GET /api/v1/parcels/:parcelId` |
 | `parcels:write` | `POST /api/v1/parcels`, `PATCH /api/v1/parcels/:parcelId/status`, `DELETE /api/v1/parcels/:parcelId` |
 | `clients:read` | `GET /api/v1/clients`, `GET /api/v1/clients/:clientId` |
-| `clients:write` | `POST /api/v1/clients`, `PATCH /api/v1/clients/:clientId` |
+| `clients:write` | `POST /api/v1/clients`, `PUT /api/v1/clients/:clientId`, `PATCH /api/v1/clients/:clientId` |
 | `drivers:read` | `GET /api/v1/drivers` |
 | `assets:read` | `GET /api/v1/assets` |
 
@@ -85,7 +85,8 @@ When exceeded, the API returns `429 Too Many Requests`:
 | `GET` | `/api/v1/clients` | `clients:read` | List merchant accounts (search, status, sort, pagination) |
 | `GET` | `/api/v1/clients/:clientId` | `clients:read` | Retrieve one merchant account |
 | `POST` | `/api/v1/clients` | `clients:write` | Create a new merchant account |
-| `PATCH` | `/api/v1/clients/:clientId` | `clients:write` | Update an existing merchant account |
+| `PUT` | `/api/v1/clients/:clientId` | `clients:write` | Update an existing merchant account |
+| `PATCH` | `/api/v1/clients/:clientId` | `clients:write` | Partially update an existing merchant account |
 | `GET` | `/api/v1/drivers` | `drivers:read` | List operational courier roster (no HR/payroll fields) |
 | `GET` | `/api/v1/assets` | `assets:read` | List fleet vehicles and equipment |
 

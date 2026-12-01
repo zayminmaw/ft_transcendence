@@ -316,6 +316,7 @@
 			"listClients": "Lists merchant accounts in the API key's organization (operational fields only).",
 			"getClient": "Retrieves a single merchant account belonging to the API key's organization.",
 			"createClient": "Registers a new merchant account in the API key's organization.",
+			"replaceClient": "Updates an existing merchant account's contact, pickup, or billing address fields via PUT.",
 			"updateClient": "Partially updates an existing merchant account's contact, pickup, or billing address fields.",
 			"listDrivers": "Lists active and inactive drivers with operational dispatch status and capacity (HR/payroll fields omitted).",
 			"listAssets": "Lists fleet vehicles and equipment with current condition and custody holder."
@@ -328,6 +329,7 @@
 			"bodyLabel": "JSON request body",
 			"sendButton": "Send request",
 			"sending": "Sending…",
+			"apiKeyRequired": "Enter an API key to test this protected endpoint.",
 			"invalidJson": "Request body must be valid JSON.",
 			"networkError": "Request failed to reach the API server."
 		},

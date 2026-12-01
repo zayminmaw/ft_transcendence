@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { requestMeta } from '../../common/context/request-meta';
 import { Public } from '../../common/decorators/public.decorator';
 import type { AuthenticatedRequest, TenantContext } from '../../common/types/authenticated-request';
@@ -117,6 +117,14 @@ export class PublicApiController {
   @RequireApiScope('clients:write')
   createClient(@Body() body: CreateClientDto, @Req() request: AuthenticatedRequest) {
     return this.clients.create(apiActor(request), body);
+  }
+
+  @Put('clients/:clientId')
+  @HttpCode(200)
+  @UseGuards(ApiKeyGuard)
+  @RequireApiScope('clients:write')
+  replaceClient(@Param('clientId') id: string, @Body() body: UpdateClientDto, @Req() request: AuthenticatedRequest) {
+    return this.clients.update(apiActor(request), id, body);
   }
 
   @Patch('clients/:clientId')

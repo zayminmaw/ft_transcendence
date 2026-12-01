@@ -47,13 +47,30 @@ async function requestRefresh(): Promise<RefreshResult> {
 	}
 }
 
-// After a page load only the refresh cookie remembers the session. It is tried once per page load, however many
-// screens ask (a guard, then the login page it sends a logged-out visitor to).
+async function hasSessionCookie(): Promise<'yes' | 'no' | 'unavailable'> {
+	try {
+		const response = await fetch(`${API_BASE_URL}/auth/session`);
+		if (!response.ok) return 'unavailable';
+		const { active }: { active?: boolean } = await response.json();
+		return active ? 'yes' : 'no';
+	} catch {
+		return 'unavailable';
+	}
+}
+
+// After a page load only the refresh cookie remembers the session. Check whether the cookie is present before
+// calling /auth/refresh so logged-out visitors do not trigger an expected 401 in the browser console.
 let pageLoadCheck: Promise<RefreshResult> | null = null;
 let pageLoadResult: RefreshResult | null = null;
 
 export function checkSessionOnce(): Promise<RefreshResult> {
-	pageLoadCheck ??= refreshSession().then((result) => (pageLoadResult = result));
+	pageLoadCheck ??= hasSessionCookie()
+		.then((status): Promise<RefreshResult> | RefreshResult => {
+			if (status === 'no') return 'ended';
+			if (status === 'unavailable') return 'unavailable';
+			return refreshSession();
+		})
+		.then((result) => (pageLoadResult = result));
 	return pageLoadCheck;
 }
 
