@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ModulePage, SelectFilter } from '@global-components';
-import { AUDIT_ACTIONS, AUDIT_MODULES, type AuditAction, type AuditEntry } from '../api';
+import { AUDIT_FILTER_OPTIONS, type AuditAction, type AuditEntry } from '../api';
 import { AuditDetailDialog } from '../components/AuditDetailDialog';
 import { AuditLogTable } from '../components/AuditLogTable';
 import { isForbidden, useAuditLogs } from '../hooks/useAuditLogs';
@@ -61,7 +61,7 @@ export function AuditLogPage() {
 					onChange={filter(setModule)}
 					options={[
 						{ value: '', label: t('all') },
-						...AUDIT_MODULES.map((value) => ({
+						...AUDIT_FILTER_OPTIONS.company.modules.map((value) => ({
 							value,
 							label: lookup(t, 'modules', value),
 						})),
@@ -73,7 +73,7 @@ export function AuditLogPage() {
 					onChange={filter(setAction)}
 					options={[
 						{ value: '', label: t('all') },
-						...AUDIT_ACTIONS.map((value) => ({
+						...AUDIT_FILTER_OPTIONS.company.actions.map((value) => ({
 							value,
 							label: t(`actionNames.${value}`),
 						})),

@@ -2,8 +2,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ModulePage, SelectFilter } from '@global-components';
 import {
-	AUDIT_ACTIONS,
-	AUDIT_MODULES,
+	AUDIT_FILTER_OPTIONS,
 	AuditDetailDialog,
 	AuditLogTable,
 	type AuditAction,
@@ -139,7 +138,7 @@ export function PlatformAuditLogPage() {
 						onChange={filter(setModule)}
 						options={[
 							{ value: '', label: t('all') },
-							...AUDIT_MODULES.map((value) => ({
+							...AUDIT_FILTER_OPTIONS.platform.modules.map((value) => ({
 								value,
 								label: t(`modules.${value}`),
 							})),
@@ -151,7 +150,7 @@ export function PlatformAuditLogPage() {
 						onChange={filter(setAction)}
 						options={[
 							{ value: '', label: t('all') },
-							...AUDIT_ACTIONS.map((value) => ({
+							...AUDIT_FILTER_OPTIONS.platform.actions.map((value) => ({
 								value,
 								label: t(`actionNames.${value}`),
 							})),
