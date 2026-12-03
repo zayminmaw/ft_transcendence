@@ -30,8 +30,33 @@ export const AUDIT_MODULES = [
 	'audit',
 	'insights',
 	'export',
+	'public_api',
 ] as const;
 export type AuditModule = (typeof AUDIT_MODULES)[number];
+
+// What the module and action filters offer: only what something records, so no choice is always empty. Nothing
+// writes the staff module or the transfer action yet; offer them once something does.
+const UNRECORDED: readonly string[] = ['staff', 'transfer'];
+// Sign-ins, sign-outs and a person's own password changes belong to the account, not to a company (their
+// organization_id is NULL), so they are in the platform log but never in a company's trail. An admin's password reset
+// is a company row (members module), so it stays.
+const ACCOUNT_ONLY: readonly string[] = [
+	'auth',
+	'login',
+	'login_failed',
+	'logout',
+	'session_reuse',
+	'password_changed',
+];
+
+const offered = (exclude: readonly string[]) => ({
+	modules: AUDIT_MODULES.filter((value) => !exclude.includes(value)),
+	actions: AUDIT_ACTIONS.filter((value) => !exclude.includes(value)),
+});
+export const AUDIT_FILTER_OPTIONS = {
+	platform: offered(UNRECORDED),
+	company: offered([...UNRECORDED, ...ACCOUNT_ONLY]),
+};
 
 export type AuditChange = { before: unknown; after: unknown };
 
