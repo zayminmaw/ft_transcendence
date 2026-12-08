@@ -191,7 +191,7 @@ All four team members contributed as full-stack developers alongside their prima
 
 ## Database Schema
 
-The database contains **25 TypeORM entities** managed by **20 versioned migrations** (`backend/src/database/migrations/`). Full column-level reference lives in [`.docs/Data-Dictionary-and-Entity-Relationship-Reference.md`](.docs/Data-Dictionary-and-Entity-Relationship-Reference.md).
+The database contains **25 TypeORM entities** managed by **20 versioned migrations** (`backend/src/database/migrations/`).
 
 ```mermaid
 erDiagram
@@ -290,7 +290,7 @@ erDiagram
 | 12 | **IV.3 User Management** | Advanced permissions system | Major | **2** | Courier operations separate dispatch, sorting, fleet, HR, finance, and administration to protect payroll and COD balances. Implemented via 8 roles, 30+ granular permission codes (`roles`, `permissions`, `role_permissions`, `user_roles`), `RolesGuard`, `ParcelAccessGuard` (`assigned_only` driver isolation), field-level API redaction, user management CRUD (`members/` with safe deactivation for audit integrity), and permission-driven frontend routes/menus (`RequirePermission`, `useCan`). | `wmin-kha`, `zmin`, `zabu-bak` |
 | 13 | **IV.3 User Management** | An organization system | Major | **2** | Multi-tenancy is the core SaaS model of Transcend—each courier company operates in strict logical isolation. Implemented via `platform/tenants*`, `organizations/`, and `members/`: platform admins create, edit, and suspend/reactivate organizations (preserving accounting/audit integrity) and assign/revoke tenant admins; tenant admins add/deactivate users; users switch workspaces and execute full tenant-scoped CRUD inside each organization. | `zmin`, `wmin-kha`, `zabu-bak` |
 | 14 | **IV.3 User Management** | User activity analytics and insights dashboard | Minor | **1** | Gives company administrators visibility into workspace adoption and security events without exposing personal surveillance logs. Implemented via `backend/src/modules/insights/` (`GET /api/activity-insights?range=7\|30\|90`, `company_activity_days` recorder) and `InsightsPage.tsx` with active/total member KPIs, visits, business changes, security event counters, an accessible daily bar chart (`DayBars.tsx`), and role/module breakdowns. | `wmin-kha` |
-| 15 | **IV.1 Web** | Implement a public API to interact with the database with a secured API key, rate limiting, documentation, and at least 5 endpoints | Major | **2** | Enables external storefronts, warehouses, and ERPs to integrate with Transcend programmatically. Implemented in `backend/src/modules/public-api/` (`1794009600000-PublicApiKeys.ts`) with **14 endpoints** under `/api/v1` covering `GET`, `POST`, `PUT`, `PATCH`, and `DELETE` across parcels, clients, drivers, and assets; SHA-256 hashed organization-scoped API keys (`X-API-Key` / `Authorization: ApiKey`) with 6 granular scopes and Tenant Admin management (`/app/:companySlug/rbac/api-keys`); per-key rate limiting (`10–600 req/min`, `X-RateLimit-*` headers, `429` + `Retry-After`); OpenAPI 3.1.0 spec (`GET /api/v1/openapi.json`), markdown reference (`.docs/Public-API.md`), and an interactive `/api-docs` documentation and live request console. | `zabu-bak`, `wmin-kha`, `zmin`, `ataan` |
+| 15 | **IV.1 Web** | Implement a public API to interact with the database with a secured API key, rate limiting, documentation, and at least 5 endpoints | Major | **2** | Enables external storefronts, warehouses, and ERPs to integrate with Transcend programmatically. Implemented in `backend/src/modules/public-api/` (`1794009600000-PublicApiKeys.ts`) with **14 endpoints** under `/api/v1` covering `GET`, `POST`, `PUT`, `PATCH`, and `DELETE` across parcels, clients, drivers, and assets; SHA-256 hashed organization-scoped API keys (`X-API-Key` / `Authorization: ApiKey`) with 6 granular scopes and Tenant Admin management (`/app/:companySlug/rbac/api-keys`); per-key rate limiting (`10–600 req/min`, `X-RateLimit-*` headers, `429` + `Retry-After`); OpenAPI 3.1.0 spec (`GET /api/v1/openapi.json`), markdown reference ([`docs/public-api.md`](docs/public-api.md)), and an interactive `/api-docs` documentation and live request console. | `zabu-bak`, `wmin-kha`, `zmin`, `ataan` |
 
 ---
 
@@ -305,7 +305,7 @@ erDiagram
 - **Challenges & Solutions:** Preventing race conditions and lost sessions during concurrent browser-tab refreshes and financial updates—solved using a shared client-side refresh lock, a 10-second `previous_token_hash` rotation grace interval on the backend, and strict ACID transactions with decimal-string arithmetic across all COD handovers, ledger entries, invoices, and payouts.
 
 ### `zabu-bak` — Technical Lead / Architect & Developer
-- **Implemented:** Initial full-stack Transcend monorepo scaffold (NestJS + TypeORM + MariaDB + React/Vite/Tailwind/daisyUI + Docker Compose), `PRODUCT.md`, `DESIGN.md`, Git workflow standards, and core domain-logic specifications (`.docs/domain-logic/`); initial tenant & platform dashboard shells; Prettier & local quality gates; architectural reviews and targeted hardening fixes across real-time handshake recovery, public tracking error/cache handling, delivery proof ownership enforcement, COD reference reuse rejection, transactional invoice reads, and cashier handover recovery.
+- **Implemented:** Initial full-stack Transcend monorepo scaffold (NestJS + TypeORM + MariaDB + React/Vite/Tailwind/daisyUI + Docker Compose), `DESIGN.md`, and project documentation (`docs/`); initial tenant & platform dashboard shells; Prettier & local quality gates; architectural reviews and targeted hardening fixes across real-time handshake recovery, public tracking error/cache handling, delivery proof ownership enforcement, COD reference reuse rejection, transactional invoice reads, and cashier handover recovery.
 - **Challenges & Solutions:** Keeping four parallel developers aligned across 25 database tables and strict multi-tenant boundaries without integration breakage—solved by establishing explicit module boundaries, ESLint cross-module import rules, shared verification gates (`npm run verify`), and written domain contracts before each vertical feature landed.
 
 ### `zmin` — Developer
@@ -331,13 +331,9 @@ erDiagram
 
 ### Project Internal Documentation
 
-- [System Technical Architecture](.docs/System-Technical-Architecture.md)
-- [Data Dictionary & Entity-Relationship Reference](.docs/Data-Dictionary-and-Entity-Relationship-Reference.md)
-- [Domain Logic Specifications](.docs/domain-logic/README.md)
-- [File Storage Guide](.docs/File-Storage.md)
-- [Company Contacts & Online Status](.docs/Contacts-and-Online-Status.md)
-- [Company Activity Insights](.docs/Activity-Insights.md)
-- [Public API Reference](.docs/Public-API.md)
+- [User Guide](docs/user-guide.md)
+- [Architecture](docs/architecture.md)
+- [Public API Reference](docs/public-api.md)
 - [Design System Reference](DESIGN.md)
 
 ### AI Usage Disclosure

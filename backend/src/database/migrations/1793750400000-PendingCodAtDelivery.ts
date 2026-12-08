@@ -1,6 +1,6 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-// Run with all application writers stopped (see .docs/Pending-COD-Cutover.md). Rebuild the derived balance rather
+// Run with all application writers stopped. Rebuild the derived balance rather
 // than subtracting old holds blindly: settled, returned and legacy-imported parcels must not strand phantom cash.
 export class PendingCodAtDelivery1793750400000 implements MigrationInterface {
   // DML only. Up overrides migrationsTransactionMode: 'none'. TypeORM's revert path needs --transaction each.
