@@ -15,11 +15,9 @@ const actor = (request: ParcelRequest): ParcelsActor => ({
   assignedOnly: request.parcelAssignedOnly,
 });
 
-// The parcels of the company named by X-Organization-Id. Reading needs parcels.view; each
-// change needs its own permission, which replaces it: creating a waybill parcels.create, moving it through pickup,
-// hub and failure parcels.update_status, sending it out with a driver parcels.dispatch, recording its cash and proof
-// parcels.mark_delivered. ParcelAccessGuard implements assigned-driver reads and delivery proof; other actions use
-// RolesGuard's full-scope policy. The fixed paths come before :parcelId.
+// @RequirePermission routes go through RolesGuard, which needs the permission at 'all' scope. Viewing and recording a
+// delivery use ParcelAccessGuard instead, so a driver with 'assigned_only' scope can reach their own parcels. The fixed
+// paths are declared before :parcelId so they aren't matched as an id.
 @Controller('parcels')
 export class ParcelsController {
   constructor(private readonly parcels: ParcelsService) {}
@@ -30,15 +28,14 @@ export class ParcelsController {
     return this.parcels.list(request.tenant!, query, request.parcelAssignedOnly ? request.user!.id : undefined);
   }
 
-  // The merchants and zones the new parcel form chooses from.
   @Get('form-options')
   @RequirePermission('parcels.create')
   formOptions(@Req() request: AuthenticatedRequest) {
     return this.parcels.formOptions(request.tenant!);
   }
 
-  // The drivers on duty, with their vehicle and today's run: for whoever sends parcels out, not everyone who reads them
-  // (hub sorters and drivers would otherwise see every colleague on duty and their plate).
+  // Needs parcels.dispatch, not parcels.view: it lists every on-duty driver and their plate, which hub sorters and
+  // drivers have no reason to see.
   @Get('dispatch-drivers')
   @RequirePermission('parcels.dispatch')
   dispatchDrivers(@Req() request: AuthenticatedRequest) {
@@ -57,7 +54,6 @@ export class ParcelsController {
     return this.parcels.create(actor(request), body);
   }
 
-  // Actions on an existing parcel: 200, not 201.
   @Post(':parcelId/status')
   @HttpCode(200)
   @RequirePermission('parcels.update_status')
@@ -65,7 +61,6 @@ export class ParcelsController {
     return this.parcels.move(actor(request), id, body);
   }
 
-  // The driver hands the parcel over and takes its cash. 200 like the other actions on a parcel.
   @Post(':parcelId/delivery')
   @HttpCode(200)
   @RequireParcelPermission('parcels.mark_delivered')
@@ -80,8 +75,8 @@ export class ParcelsController {
     return this.parcels.assign(actor(request), id, body);
   }
 
-  // Proof of delivery, while the parcel is out for delivery: one file per kind (signature, photo or note, in a form
-  // field named "file"), each replacing the one before, then the confirmation. Images, and a PDF for the note.
+  // One file per kind (signature, photo or note) in the form field "file", replacing the previous one. Only the note
+  // may be a PDF; the service checks that, since the interceptor accepts PDFs for every kind.
   @Post(':parcelId/proof/:kind')
   @RequireParcelPermission('parcels.mark_delivered')
   @UseInterceptors(FileInterceptor('file', imageOrPdfUploadOptions))

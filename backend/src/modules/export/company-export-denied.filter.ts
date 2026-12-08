@@ -4,7 +4,8 @@ import type { AuthenticatedRequest } from '../../common/types/authenticated-requ
 import { AuditService } from '../audit';
 import { OrganizationMembersService } from '../organizations';
 
-// Audits denied attempts to export company data (e.g. non-admin tenant roles or platform_admin without org_admin).
+// Audits refused export attempts. The company id is recorded only if the user is an active member of it, so a
+// forged header can't put a denied row in another company's audit log.
 @Catch(ForbiddenException)
 @Injectable()
 export class CompanyExportDeniedFilter implements ExceptionFilter {

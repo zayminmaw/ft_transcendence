@@ -12,8 +12,6 @@ import { InvoiceDialog } from '../components/InvoiceDialog';
 import { InvoiceStatusBadge } from '../components/InvoiceStatusBadge';
 import { useExportInvoices, useInvoices, type InvoiceStatusFilter } from '../hooks/useInvoices';
 
-// Company-wide invoices register: search, status filter, summary metrics, invoice generation,
-// inspection/issuance dialog, and CSV export (billing.export).
 export function InvoicesPage() {
 	const { t, i18n } = useTranslation('billing');
 	const companyPath = useCompanyPath();

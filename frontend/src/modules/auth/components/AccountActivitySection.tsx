@@ -69,8 +69,8 @@ function ActivityTableSkeleton({ label }: { label: string }) {
 	);
 }
 
-// Personal account activity from GET /api/audit-logs/mine. Works across /profile, /app/:slug/profile, and
-// /platform/profile without needing X-Organization-Id.
+// audit-logs/mine needs no company, so this works on every profile page: /profile, /app/:slug/profile and
+// /platform/profile.
 export function AccountActivitySection() {
 	const { t, i18n } = useTranslation('auth');
 	const { t: tAudit } = useTranslation('audit');

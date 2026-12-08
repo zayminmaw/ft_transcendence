@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-// Click a picture to see it large. `children` is the small picture (a thumbnail or an Avatar) and becomes the button;
-// `src` is the image to show large (the same link as the small one is fine, the file is stored as uploaded). `label`
-// names the button and the large image, e.g. "View picture". Escape, a click beside the image, or Close shuts it.
+// `children` (a thumbnail or an Avatar) becomes the button that opens `src` large. The small picture's own link works
+// as `src`: files are stored as uploaded, not resized.
 export function ImageViewer({
 	src,
 	label,

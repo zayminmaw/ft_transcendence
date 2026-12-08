@@ -16,7 +16,6 @@ import { type AuditStep, type DriverResult, DriversRepository } from './drivers.
 import type { CreateDriverDto, ListDriversQueryDto, UpdateDriverDto } from './dto/driver.dto';
 import type { DriverRecord, DriverValues, DriverView } from './types/driver';
 
-// Who is asking: the verified company and role, and the account, for the audit row.
 export interface DriversActor {
   tenant: TenantContext;
   userId: string;
@@ -36,14 +35,13 @@ const REFUSALS: Record<Refusal, () => Error> = {
   account_not_linkable: () => new BadRequestException(ACCOUNT_NOT_LINKABLE),
 };
 
-// The saved driver of a change, or the refusal it ended in.
 function savedDriver(result: DriverResult): DriverRecord {
   if ('driver' in result) return result.driver;
   throw REFUSALS[result.status]();
 }
 
-// The base fields for anyone with drivers.view, plus each group the person's role may see. Listed field by field
-// (constants), so a new column is never answered by accident.
+// The base fields plus each group the role may see. Fields are listed one by one in constants, so a new column is never
+// returned by accident.
 function publicDriver(driver: DriverRecord, seen: Seen): DriverView {
   const view: Record<string, unknown> = {};
   const copy = (fields: readonly string[]) => {
@@ -56,20 +54,18 @@ function publicDriver(driver: DriverRecord, seen: Seen): DriverView {
 
 const AMOUNT_FIELDS = ['baseSalary', 'maxWeightCapacityKg', 'maxVolumeCapacityM3', 'commissionPerDrop'] as const;
 
-// What a new driver gets for each optional field left out: active, no pay, no zone or capacity, not yet checked.
 const CREATE_DEFAULTS = {
   employmentStatus: 'active', terminationDate: null, baseSalary: '0.00', bankName: null, bankAccountIban: null, assignedZone: null,
   maxWeightCapacityKg: '0.00', maxVolumeCapacityM3: '0.00', commissionPerDrop: '0.00', backgroundCheckPassed: false,
   backgroundCheckDate: null, transitInsurancePolicy: null, transitInsuranceExpiry: null,
 } as const satisfies Partial<DriverValues>;
 
-// A malformed id names no driver, like an unknown one.
+// A malformed id gets the same 404 as an unknown one.
 function requireId(id: string) {
   if (!ID_PATTERN.test(id)) throw new NotFoundException(DRIVER_NOT_FOUND);
 }
 
-// The couriers of the open company. The company always comes from the verified tenant context, never from the
-// request.
+// The company always comes from the verified tenant context, never from the request body.
 @Injectable()
 export class DriversService {
   constructor(
@@ -124,7 +120,7 @@ export class DriversService {
     return publicDriver(savedDriver(result), seen);
   }
 
-  // By hand: available, off duty or suspended. A terminated driver stays off duty.
+  // A terminated driver can only be off duty; any other status is refused.
   async setDispatchStatus(actor: DriversActor, id: string, dispatchStatus: (typeof MANUAL_DISPATCH_STATUSES)[number]) {
     requireId(id);
     const [result, seen] = await Promise.all([
@@ -134,7 +130,6 @@ export class DriversService {
     return publicDriver(savedDriver(result), seen);
   }
 
-  // Links the account the driver signs in with, or unlinks it (null).
   async linkAccount(actor: DriversActor, id: string, userId: string | null) {
     requireId(id);
     const [result, seen] = await Promise.all([
@@ -159,8 +154,7 @@ export class DriversService {
     return seen;
   }
 
-  // The audit row for a change, written in the change's transaction. A duty status change stores only the status;
-  // linking stores only the account.
+  // Runs inside the change's transaction, so the change and its audit row are saved together or not at all.
   private auditStep(actor: DriversActor, action: AuditAction): AuditStep {
     const snapshot = (driver: DriverRecord | null) => {
       if (!driver) return null;

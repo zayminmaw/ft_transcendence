@@ -40,7 +40,6 @@ function queueOptions(
 }
 
 // Links are relative to this page (/app/<companySlug>/parcels), so they stay in the open company.
-// Sorted parcels are assigned; failed attempts are reassigned for a reattempt.
 function ParcelAction({ parcel, canDispatch }: { parcel: Parcel; canDispatch: boolean }) {
 	const { t } = useTranslation('parcels');
 	if (canDispatch && ASSIGNABLE_STATUSES.includes(parcel.status)) {

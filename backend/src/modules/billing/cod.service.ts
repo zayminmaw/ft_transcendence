@@ -14,7 +14,6 @@ import { fromCents, toCents } from './money';
 import type { DeliveredParcel, SettlementView, UnreconciledView } from './types/cod';
 import type { LedgerLine } from './types/ledger';
 
-// Who is asking: the verified company, and the account, for the ledger and the audit row.
 export interface CodActor {
   tenant: TenantContext;
   userId: string;
@@ -26,9 +25,9 @@ const isNotEligible = (error: unknown): boolean =>
 
 const total = (parcels: { codAmount: string }[]): bigint => parcels.reduce((sum, parcel) => sum + toCents(parcel.codAmount), 0n);
 
-// A driver hands the day's cash to the cashier. When the cash is exactly what the delivered parcels were collected for,
-// one transaction records the handover, credits each merchant its COD, debits the delivery fee, moves the amount out of
-// the merchant's pending balance, and audits it. Anything else is refused and nothing is stored.
+// A driver hands the day's cash to the cashier. If the cash is exactly the COD of the chosen parcels, one transaction
+// records the handover, credits each merchant its COD, debits the delivery fees, clears the amount from the merchant's
+// pending COD, and audits it. Any difference is refused and nothing is stored.
 @Injectable()
 export class CodService {
   constructor(
@@ -41,7 +40,7 @@ export class CodService {
     return this.cod.driverChoices(tenant.organizationId);
   }
 
-  // What the driver should hand over: delivered parcels with no settlement yet, and their total.
+  // The driver's delivered parcels not yet in a settlement, and the cash they should hand over.
   async waiting(tenant: TenantContext, driverId: string): Promise<UnreconciledView> {
     if (!ID_PATTERN.test(driverId) || !(await this.cod.hasDriver(null, tenant.organizationId, driverId))) {
       throw new NotFoundException(COD_DRIVER_NOT_FOUND);
@@ -59,14 +58,14 @@ export class CodService {
 
   async reconcile(actor: CodActor, body: ReconcileCodDto): Promise<SettlementView> {
     const organizationId = actor.tenant.organizationId;
-    // The column is unique across every company, so another company's sheet can never be answered for this one.
+    // settlement_reference is unique across all companies, so the company id is prefixed to keep companies apart.
     const stored = `${organizationId}-${body.settlementReference}`;
     try {
       return await this.cod.inTransaction((manager) => this.settle(manager, actor, body, stored));
     } catch (error) {
-      // Two ways to lose a race with a request for the same parcels. The unique key refused our insert, or we waited
+      // Two ways to lose a race with a request for the same parcels: the unique key refused our insert, or we waited
       // for the other request's locks and then found the parcels already settled. Either way this transaction has
-      // rolled back; if the other request was the same reference, answer with its sheet.
+      // rolled back; if the other request used the same reference, answer with its settlement.
       if (!isDuplicateKey(error) && !isNotEligible(error)) throw error;
       const existing = await this.cod.findSettlement(null, organizationId, stored);
       if (existing) return this.again(null, existing, body);
@@ -104,8 +103,8 @@ export class CodService {
     return this.view(settlement, body.settlementReference, parcels, false);
   }
 
-  // One ledger post per merchant, merchants in id order (the parcels arrive sorted that way), so two handovers that
-  // share merchants lock them in the same order and cannot wait on each other.
+  // One ledger post per merchant, in merchant id order (lockWaiting sorts the parcels that way), so two handovers that
+  // share merchants lock them in the same order and can't deadlock.
   private async postToMerchants(manager: EntityManager, actor: CodActor, settlement: DriverCodSettlement, parcels: DeliveredParcel[]): Promise<void> {
     const byMerchant = new Map<string, DeliveredParcel[]>();
     for (const parcel of parcels) byMerchant.set(parcel.clientId, [...(byMerchant.get(parcel.clientId) ?? []), parcel]);
@@ -122,7 +121,7 @@ export class CodService {
           lines.push({ direction: 'credit', amount: parcel.codAmount, referenceType: 'cod_credit', referenceId: collection.id, description: `COD credit ${parcel.trackingNumber}` });
           inTransit += cod;
         }
-        // When the delivery fee is charged is still open (DEC-12). This follows the domain doc, charged at the handover.
+        // The delivery fee is charged here, at the handover; invoices only list it and never change the balance.
         if (toCents(parcel.deliveryFee) > 0n) {
           lines.push({ direction: 'debit', amount: parcel.deliveryFee, referenceType: 'delivery_fee_debit', referenceId: parcel.id, description: `Delivery fee ${parcel.trackingNumber}` });
         }
@@ -131,14 +130,14 @@ export class CodService {
       const result = await this.ledger.post(manager, {
         organizationId: settlement.organizationId, clientId, lines, pendingChange: fromCents(-inTransit), createdByUserId: actor.userId,
       });
-      // Refused, so the whole handover rolls back. The cash enters pending when a delivery is recorded; parcels that
-      // never went through that step have nothing to clear.
+      // Pending COD only holds cash from recorded deliveries, so parcels that skipped that step have nothing to clear.
+      // Throwing rolls the whole handover back.
       if (result.status === 'pending_too_low') throw new ConflictException(COD_PENDING_TOO_LOW);
       if (result.status !== 'posted') throw new Error('A merchant of a delivered parcel was not found, so the handover was rolled back.');
     }
   }
 
-  // A reference identifies one handover, including its driver, cash and parcel set. Order does not matter on retry.
+  // A repeated reference must match the original driver, cash and parcel set (in any order), or it is refused.
   private async again(manager: EntityManager | null, settlement: DriverCodSettlement, body: ReconcileCodDto): Promise<SettlementView> {
     if (settlement.driverId !== body.driverId || toCents(settlement.totalCashDropped) !== toCents(body.totalCashDropped)) {
       throw new ConflictException(COD_REFERENCE_REUSED);

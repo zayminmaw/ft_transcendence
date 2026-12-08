@@ -16,7 +16,8 @@ export function clearedRefreshCookieOptions(): CookieOptions {
   return baseOptions();
 }
 
-// The one way any login (password, 42) hands the refresh token to the browser, so the options can't drift apart.
+// The one way any login (password, 42, invite sign-up) hands the refresh token to the browser, so the options can't
+// drift apart.
 export function setRefreshCookie(response: Pick<Response, 'cookie'>, session: { refreshToken: string; absoluteExpiresAt: Date }): void {
   response.cookie(REFRESH_COOKIE, session.refreshToken, refreshCookieOptions(session.absoluteExpiresAt));
 }

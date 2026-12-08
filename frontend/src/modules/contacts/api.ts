@@ -1,7 +1,6 @@
 import { apiRequest } from '@services/api-client';
 
-// /api/contacts: your own saved colleagues in the company that is open (the API client sends its X-Organization-Id).
-// A suspended person stays in the list as "suspended"; online and offline come from a live connection to this company.
+// A suspended account or membership shows as "suspended"; otherwise online means a live connection to this company.
 export type ContactStatus = 'online' | 'offline' | 'suspended';
 
 export type Contact = {

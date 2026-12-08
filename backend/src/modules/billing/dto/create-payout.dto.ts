@@ -2,8 +2,8 @@ import { IsString, Matches } from 'class-validator';
 import { Trim } from '../../../common/decorators/trim.decorator';
 import { ID_PATTERN } from '../../../common/ids';
 
-// What finance sends. The wire reference is the key that makes a repeated request safe; the amount is above zero with
-// exactly two decimals, like the DECIMAL(12,2) columns.
+// The wire reference makes a repeated request safe. The amount must be above zero with exactly two decimals, as
+// toCents requires.
 export class CreatePayoutDto {
   @Matches(ID_PATTERN, { message: 'clientId must be an id' }) clientId!: string;
 

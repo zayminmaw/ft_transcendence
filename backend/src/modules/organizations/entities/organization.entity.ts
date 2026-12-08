@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
-// Mirrors the `organizations` table (a tenant: one courier company).
+// A tenant: one courier company.
 @Entity('organizations')
 export class Organization {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })

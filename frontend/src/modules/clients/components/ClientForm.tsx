@@ -18,7 +18,6 @@ import { toClientValues } from '../utils/clientFormValues';
 import { clientErrorField, clientErrorKey } from '../utils/errors';
 import { isRateTier } from '../utils/rateTier';
 
-// The client fields, for adding a client (no `client`) or editing one. Saving opens the client's page.
 export function ClientForm({
 	client,
 	defaultValues,
@@ -46,7 +45,8 @@ export function ClientForm({
 		defaultValues,
 	});
 	const fieldError = (message?: string) => message && t(message as ParseKeys<'clients'>);
-	// A tier saved outside the list (the column is free text) stays selectable, so saving doesn't change it.
+	// A tier saved outside RATE_TIERS (the column is free text) is still listed so the form can show it, but the API
+	// refuses it on save.
 	const savedTier = defaultValues.rateProfileTier;
 	const tierOptions = RATE_TIERS.map((tier) => ({
 		value: tier as string,
@@ -54,7 +54,6 @@ export function ClientForm({
 	}));
 	if (!isRateTier(savedTier)) tierOptions.push({ value: savedTier, label: savedTier });
 	const backTo = client ? companyPath(`clients/${client.id}`) : companyPath('clients');
-	// A refusal that belongs to a field shows under it; anything else above the form.
 	const formError = saveError && !clientErrorField(saveError);
 
 	const onSubmit = handleSubmit((values) => {

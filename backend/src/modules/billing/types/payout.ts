@@ -5,6 +5,6 @@ export type PayoutView = {
   amount: string;
   balanceAfter: string;
   createdAt: string;
-  // True when the same wire reference was sent before: nothing new was recorded.
+  // True when the wire reference was already used: nothing new was recorded.
   repeated: boolean;
 };

@@ -13,8 +13,6 @@ import type {
 	ClientStatusFilter,
 } from '../api';
 
-// The merchant list with its search, status filter, sort and paging; active clients by name by default. Changing
-// anything but the page goes back to page 1. The previous page stays on screen while the next one loads.
 export function useClients() {
 	const { t } = useTranslation('clients');
 	const [search, setSearchValue] = useState('');
@@ -81,7 +79,6 @@ export function useClients() {
 	};
 }
 
-// One client's details, for the details and edit pages.
 export function useClientDetails(clientId: string) {
 	const { data, isPending, isError, error } = useQuery({
 		queryKey: tenantQueryKey('clients', 'details', clientId),

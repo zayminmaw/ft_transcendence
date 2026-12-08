@@ -41,7 +41,7 @@ export class AuditNotifications implements OnModuleInit, OnModuleDestroy {
 		});
 	}
 
-	// The publisher outlives this app (e.g. between tests), so leave no listener behind.
+	// The publisher can outlive this app, so leave no listener behind.
 	onModuleDestroy() {
 		this.unsubscribe();
 	}

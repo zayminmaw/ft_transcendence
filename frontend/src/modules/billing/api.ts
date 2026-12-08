@@ -26,8 +26,7 @@ export type LedgerPage = {
 	pageSize: number;
 };
 
-// /api/billing/payouts: finance paying a merchant out of its balance (billing.adjust_balance). Refusals carry a code,
-// e.g. PAYOUT_EXCEEDS_BALANCE or PAYOUT_REFERENCE_REUSED.
+// /api/billing/payouts: finance paying a merchant out of its balance (billing.adjust_balance).
 export type PayoutValues = {
 	clientId: string;
 	// Above zero, exactly two decimals.
@@ -47,7 +46,7 @@ export type Payout = {
 	repeated: boolean;
 };
 
-// /api/billing: what the cashier handover answers with. Money stays a string like the DECIMAL columns.
+// /api/billing/reconcile-cod: the cashier's COD handover. Money stays a string like the DECIMAL columns.
 
 // One delivered parcel whose cash has not been handed over yet.
 export type WaitingParcel = {
@@ -58,17 +57,16 @@ export type WaitingParcel = {
 	deliveredAt: string | null;
 };
 
-// GET /api/billing/reconcile-cod/driver/:driverId/unreconciled-parcels
 export type WaitingCash = {
 	driverId: string;
 	expectedTotal: string;
 	parcels: WaitingParcel[];
 };
 
-// GET /api/billing/reconcile-cod/drivers, including former drivers with unsettled parcels.
+// Includes former drivers who still have delivered parcels whose cash was not handed over.
 export type CashDriver = { id: string; name: string; employeeCode: string };
 
-// POST /api/billing/reconcile-cod. The cash must equal the parcels' COD exactly.
+// The cash must equal the parcels' COD exactly; any difference is refused and nothing is stored.
 export type HandoverValues = {
 	driverId: string;
 	settlementReference: string;
@@ -142,7 +140,6 @@ export type InvoiceLine = {
 	deliveryFee: string;
 };
 
-// One invoice with its parcel lines.
 export type Invoice = {
 	id: string;
 	invoiceNumber: string;
@@ -159,7 +156,6 @@ export type Invoice = {
 	items: InvoiceLine[];
 };
 
-// What finance sends to bill a merchant. Refusals carry a code, e.g. INVOICE_NOTHING_TO_BILL.
 export type InvoiceValues = {
 	clientId: string;
 	periodStart: string;

@@ -5,7 +5,8 @@ import { AssetsPage } from './pages/AssetsPage';
 import { CreateAssetPage } from './pages/CreateAssetPage';
 import { EditAssetPage } from './pages/EditAssetPage';
 
-// Every page also needs assets.view (app/routes.tsx); adding and editing need assets.create.
+// Every page also needs assets.view (app/routes.tsx). Adding and editing both need assets.create; there is no
+// separate edit permission.
 export const assetsRoutes: RouteObject[] = [
 	{ path: 'assets', element: <AssetsPage /> },
 	{

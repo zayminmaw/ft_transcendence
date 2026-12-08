@@ -1,13 +1,11 @@
 import type { ParseKeys } from 'i18next';
 import type { ClientFormValues } from './schemas/clientSchema';
 
-// rate_profile_tier is free text in the database; these are the tiers the screens offer. New clients start on
-// the first.
+// rate_profile_tier is free text in the database, but the API only accepts these tiers.
 export const RATE_TIERS = ['standard', 'priority', 'corporate'] as const;
 export type RateTier = (typeof RATE_TIERS)[number];
 export const DEFAULT_RATE_TIER: RateTier = 'standard';
 
-// The new client form starts empty, on the default rate.
 export const CLIENT_DEFAULT_VALUES: ClientFormValues = {
 	clientCode: '',
 	businessName: '',

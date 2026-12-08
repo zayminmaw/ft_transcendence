@@ -15,7 +15,6 @@ export function userId(value: string): string {
   return value;
 }
 
-// Who made a platform change, for its audit row.
 export function actor(request: AuthenticatedRequest): PlatformActor {
   return { userId: request.user!.id, ...requestMeta(request) };
 }

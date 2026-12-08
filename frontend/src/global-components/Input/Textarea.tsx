@@ -1,6 +1,5 @@
 import { useId, type TextareaHTMLAttributes } from 'react';
 
-// A labelled multi-line field with its error below, like Input.
 export function Textarea({
 	label,
 	error,

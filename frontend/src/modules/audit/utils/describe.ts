@@ -22,7 +22,7 @@ export function lookup(
 	return names[key] ?? humanize(key);
 }
 
-// Who did it: the name at the time, else the account id (rows written before names were kept), else the system.
+// The actor's name as it was when the entry was written, else their account id, else the system.
 export function actorText(t: TFunction<'audit'>, entry: AuditEntry): string {
 	return entry.actor.name ?? (entry.actor.id ? `#${entry.actor.id}` : t('system'));
 }
@@ -35,13 +35,13 @@ export function fieldLabel(t: TFunction<'audit'>, field: string): string {
 	return lookup(t, 'fields', field);
 }
 
-// "Changed status of invoice INV-2026-0017": built from the action, the resource and the entry's params, so it
-// reads naturally in every language.
 // What people call the record: its label, else its id, else nothing (e.g. a read of the whole trail).
 export function resourceText(entry: AuditEntry): string {
 	return entry.resource.label ?? (entry.resource.id ? `#${entry.resource.id}` : '');
 }
 
+// "Changed status of invoice INV-2026-0017": built from the action, the resource and the entry's params, so it
+// reads naturally in every language.
 export function describeEntry(t: TFunction<'audit'>, entry: AuditEntry): string {
 	const label = resourceText(entry);
 	const sentence = t(`actions.${entry.action}`, {

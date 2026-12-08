@@ -55,7 +55,6 @@ export interface NewTenant {
 
 export type TenantChanges = Partial<Pick<Organization, 'name' | 'contactEmail' | 'contactPhone' | 'address'>>;
 
-// Who made a platform change, for its audit row.
 export interface PlatformActor extends RequestMeta {
   userId: string;
 }

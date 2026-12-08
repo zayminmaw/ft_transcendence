@@ -10,7 +10,6 @@ import { ConditionBadge } from '../components/ConditionBadge';
 import { ASSET_STATUSES } from '../constants';
 import { useAssets } from '../hooks/useAssets';
 
-// Fleet & assets: the company's vehicles and equipment, and who has them, for anyone with assets.view.
 export function AssetsPage() {
 	const { t, i18n } = useTranslation('assets');
 	const companyPath = useCompanyPath();

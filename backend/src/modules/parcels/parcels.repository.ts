@@ -20,27 +20,26 @@ export type AuditStep = (manager: EntityManager, before: ParcelRecord | null, af
 
 export type Refusal =
   | 'not_found' | 'client_unavailable' | 'driver_unavailable' | 'wrong_status' | 'proof_missing' | 'not_assigned_driver' | 'cod_mismatch';
-// Every answer of a change: the saved parcel, or the refusal it ended in. `discardedFileIds` are proof files the
-// parcel no longer points at (a failed attempt drops its unconfirmed proof): the caller removes them once committed.
+// `discardedFileIds` are proof files the parcel no longer points at (a failed attempt drops its unconfirmed proof); the
+// caller deletes them after the commit.
 export type ParcelResult =
   | { status: 'created' | 'updated'; parcel: ParcelRecord; discardedFileIds?: string[] }
   | { status: Refusal };
-// Attaching or removing one proof file: the file it replaced or removed, for the caller to delete once committed.
+// `previousFileId` is the file that was replaced or removed, for the caller to delete after the commit.
 export type ProofResult = { status: 'updated'; previousFileId: string | null } | { status: Refusal };
 
-// The file id of each kind of proof, or null.
 export type ProofFileIds = Record<ProofKind, string | null>;
 export type StoredParcelDetails = ParcelRecord & { events: ParcelEventRecord[]; proofFileIds: ProofFileIds };
 
 type Row = Record<string, string | number | Date | null>;
 
-// Changes lock the rows they depend on, so competing changes already run one after the other. Read committed lets each
-// statement then see what the one before it committed (e.g. the run another assignment just opened, joined into the
-// parcel this one answers); repeatable read would answer from a snapshot taken before the wait.
+// Changes lock the rows they depend on, so competing changes already run one after the other. READ COMMITTED lets the
+// reads after the lock see what the previous change committed (e.g. the run another assignment just opened);
+// REPEATABLE READ could answer from a snapshot taken before the wait.
 const WRITES = 'READ COMMITTED';
 
-// Waybills are TRC- and 10 characters without 0/O, 1/I/L or U, so they read back unambiguously: about 10^15
-// numbers, so one can't be guessed from another on the public tracking page.
+// TRC- plus 10 random characters without 0/O, 1/I/L or U, so they read back unambiguously. 30^10 (about 6 x 10^14)
+// possible numbers, so they can't be guessed on the public tracking page.
 const TRACKING_ALPHABET = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
 const TRACKING_ATTEMPTS = 5;
 function newTrackingNumber(): string {
@@ -49,7 +48,7 @@ function newTrackingNumber(): string {
   return `TRC-${code}`;
 }
 
-// The vehicle (a checked-out motorcycle or van of the company) of the driver in `employee`: the latest checkout wins.
+// The motorcycle or van the driver in `employee` has checked out; if there are several, the latest checkout wins.
 const CURRENT_VEHICLE = `(
   SELECT checkout.asset_id FROM asset_assignments checkout
     JOIN assets candidate ON candidate.id = checkout.asset_id
@@ -59,22 +58,22 @@ const CURRENT_VEHICLE = `(
    LIMIT 1
 )`;
 
-// The columns driverOf, vehicleOf and runOf read, from an `employees`, `assets` and `dispatch_runs` row.
+// The columns driverOf, vehicleOf and runOf read.
 const DRIVER_COLUMNS = (alias: string) =>
   `${alias}.id AS driverId, ${alias}.first_name AS driverFirstName, ${alias}.last_name AS driverLastName, ${alias}.employee_code AS driverCode`;
 const VEHICLE_COLUMNS = `vehicle.id AS vehicleId, vehicle.asset_tag AS vehicleTag, vehicle.asset_name AS vehicleName,
          vehicle.license_plate AS vehiclePlate`;
 const RUN_COLUMNS = "run.id AS runId, DATE_FORMAT(run.run_date, '%Y%m%d') AS runDay";
 
-// The file id of each kind of proof, read by proofOf.
 const PROOF_COLUMNS = PROOF_KINDS.map((kind) => `parcel.${PROOF_FILES[kind].column} AS ${kind}`).join(', ');
 
-// Uses the same predicate for details, list, totals and writes. No linked driver means no assigned-only access.
+// The one definition of "assigned to this user", shared by details, list, counts and writes. A user with no linked,
+// non-terminated driver profile matches no parcel.
 const ASSIGNED_TO = `EXISTS (SELECT 1 FROM employees assigned
   WHERE assigned.id = parcel.assigned_driver_id AND assigned.organization_id = parcel.organization_id
     AND assigned.user_id = ? AND assigned.personnel_type = 'driver' AND assigned.employment_status <> 'terminated')`;
 
-// A parcel and what it points to. Every query adds its own conditions after the company's.
+// Callers append their own conditions after the company filter.
 const PARCEL_SELECT = `
   SELECT parcel.id, parcel.tracking_number AS trackingNumber, parcel.lifecycle_status AS status,
          client.id AS clientId, client.client_code AS clientCode, client.business_name AS clientName,
@@ -164,14 +163,13 @@ function toEvent(row: Row): ParcelEventRecord {
   };
 }
 
-// The parcels of one company and their history. Every query and change is scoped to the company; an id from another
-// company is simply not found. A change locks the parcel first, so two people moving it at once run one after the
-// other and the second sees where the first left it.
+// Every query is scoped to the company, so another company's id is simply not found. A change locks the parcel row
+// first, so two concurrent changes run one after the other and the second sees where the first left it.
 @Injectable()
 export class ParcelsRepository {
   constructor(private readonly database: DataSource) {}
 
-  // Every value is a parameter and the sort comes from SORT_COLUMNS; the id breaks ties, so pages never overlap.
+  // The sort column comes from SORT_COLUMNS, never from the request; the id breaks ties so pages never overlap.
   async list(organizationId: string, query: ListParcelsQueryDto, assignedUserId?: string): Promise<{ items: ParcelRecord[]; total: number }> {
     const conditions: string[] = [];
     const parameters: unknown[] = [organizationId];
@@ -206,8 +204,8 @@ export class ParcelsRepository {
     return { items: rows.map(toRecord), total: Number(total) };
   }
 
-  // Over the whole company, whatever the search and filter, in one pass: the parcels per status, and the drivers of
-  // the out_for_delivery row.
+  // Ignores the search and queue filters (for assigned-only users, only their own parcels count). driversOut is the
+  // number of distinct drivers with a parcel out for delivery.
   async counts(organizationId: string, assignedUserId?: string): Promise<ParcelCounts> {
     const rows: { status: ParcelStatus; total: string; drivers: string }[] = await this.database.query(
       `SELECT lifecycle_status AS status, COUNT(*) AS total, COUNT(DISTINCT assigned_driver_id) AS drivers
@@ -220,8 +218,7 @@ export class ParcelsRepository {
     return { statuses, driversOut: Number(out?.drivers ?? 0) };
   }
 
-  // The parcel, its history and its proof files at once; another company's history is never answered, as its parcel
-  // isn't found.
+  // The history is read only after the parcel was found in this company, so another company's events never leak.
   async find(organizationId: string, id: string, assignedUserId?: string): Promise<StoredParcelDetails | null> {
     const row = await this.findRow(this.database.manager, organizationId, id, assignedUserId);
     return row ? { ...toRecord(row), events: await this.events(id), proofFileIds: proofOf(row) } : null;
@@ -232,13 +229,12 @@ export class ParcelsRepository {
     return rows.length > 0;
   }
 
-  // Where the parcel is now, or null when it isn't in the company.
   async statusOf(organizationId: string, id: string, assignedUserId?: string): Promise<ParcelStatus | null> {
     const [row] = await this.database.query(`SELECT lifecycle_status AS status FROM parcels parcel WHERE id = ? AND organization_id = ?${assignedUserId ? ` AND ${ASSIGNED_TO}` : ''}`, assignedUserId ? [id, organizationId, assignedUserId] : [id, organizationId]);
     return row ? (row.status as ParcelStatus) : null;
   }
 
-  // The active merchants, by name, and the zones already in use (drivers' zones and parcels' zones).
+  // Zone suggestions are the zones already used by drivers or parcels.
   async formOptions(organizationId: string): Promise<ParcelFormOptions> {
     const [clients, zones] = await Promise.all([
       this.database.query(
@@ -260,7 +256,6 @@ export class ParcelsRepository {
     return { clients: clients.map((client) => ({ ...client, id: String(client.id) })), zones: zones.map((row) => row.zone) };
   }
 
-  // The drivers on duty now, by name, with their vehicle and today's run.
   async dispatchDrivers(organizationId: string): Promise<DispatchDriver[]> {
     const rows: Row[] = await this.database.query(
       `SELECT ${DRIVER_COLUMNS('employee')}, ${VEHICLE_COLUMNS}, ${RUN_COLUMNS},
@@ -292,8 +287,7 @@ export class ParcelsRepository {
     });
   }
 
-  // The COD of the parcels each of these drivers carries now: the ones out for delivery, assigned to them, in this
-  // company. A driver with none is missing from the answer.
+  // The COD each driver carries now (their parcels out for delivery). Drivers with none are missing from the map.
   private async expectedCod(organizationId: string, driverIds: string[]): Promise<Map<string, string>> {
     if (driverIds.length === 0) return new Map();
     const rows: { driverId: string; expected: string }[] = await this.database.getRepository(Parcel).createQueryBuilder('parcel')
@@ -306,8 +300,7 @@ export class ParcelsRepository {
     return new Map(rows.map((row) => [String(row.driverId), String(row.expected)]));
   }
 
-  // A new waybill for an active merchant of the company, with its pickup scheduled. A waybill number already taken
-  // (anywhere) is drawn again.
+  // The merchant row is share-locked so it can't be deactivated while the parcel is created.
   create(organizationId: string, actorId: string, values: NewParcel, notes: string | null, audit: AuditStep): Promise<ParcelResult> {
     return this.database.transaction(WRITES, async (manager) => {
       const [client] = await manager.query(
@@ -323,8 +316,7 @@ export class ParcelsRepository {
     });
   }
 
-  // One step forward from the status it must follow (STATUS_MOVES). A failed attempt counts the attempt and keeps the
-  // driver it failed with in the history.
+  // A failed attempt counts the attempt and records the driver, vehicle and run it failed with in the history.
   move(organizationId: string, id: string, actorId: string, move: StatusMoveDto, audit: AuditStep): Promise<ParcelResult> {
     return this.database.transaction(WRITES, async (manager) => {
       const locked = await this.lock(manager, organizationId, id);
@@ -332,7 +324,7 @@ export class ParcelsRepository {
       if (locked.status !== STATUS_MOVES[move.status]) return { status: 'wrong_status' };
       const before = (await this.findOne(manager, organizationId, id))!;
       const failed = move.status === 'failed_attempt';
-      // The attempt's proof was never confirmed, and the next attempt takes its own.
+      // The failed attempt's proof was never confirmed, and the next attempt needs its own.
       const discardedFileIds = failed ? Object.values(locked.proof).filter((file): file is string => file !== null) : [];
       await manager.update(Parcel, { organizationId, id }, {
         lifecycleStatus: move.status,
@@ -356,9 +348,8 @@ export class ParcelsRepository {
     });
   }
 
-  // Sends a sorted parcel, or a failed attempt again, out with a driver on duty, the vehicle they have checked out,
-  // and their run for today (opened if this is their first parcel today). The driver's row is locked, so the driver
-  // can't go off duty halfway through.
+  // The driver's row is locked, so the driver can't go off duty while the parcel is being assigned. The vehicle is the
+  // one they have checked out, and today's run is opened if needed.
   assign(organizationId: string, id: string, actorId: string, driverId: string, notes: string | null, audit: AuditStep): Promise<ParcelResult> {
     return this.database.transaction(WRITES, async (manager) => {
       const before = await this.findOne(manager, organizationId, id, true);
@@ -388,8 +379,7 @@ export class ParcelsRepository {
     });
   }
 
-  // Points one kind of proof at a file the caller has just saved, while the parcel is out for delivery. The file it
-  // replaces is answered, not deleted: that happens once this has committed.
+  // Only updates the parcel row; the replaced file is returned so the caller can delete it after the commit.
   attachProof(organizationId: string, id: string, kind: ProofKind, fileId: string | null, actorId: string, assignedOnly = false): Promise<ProofResult> {
     return this.database.transaction(WRITES, async (manager) => {
       const locked = await this.lock(manager, organizationId, id);
@@ -402,9 +392,8 @@ export class ParcelsRepository {
     });
   }
 
-  // Confirms the delivery of a parcel out for delivery whose signature and photo are uploaded. The history keeps the
-  // driver, vehicle and run it was delivered with. The assigned driver must collect exactly the COD due. The cash stays
-  // pending: only the COD handover settles it.
+  // The collected cash must equal the COD due exactly; partial collection isn't supported. The service's audit step
+  // adds the cash to the merchant's pending COD; it reaches the balance only at the COD handover.
   deliver(organizationId: string, id: string, actorId: string, values: DeliveryValues, audit: AuditStep, assignedOnly = false): Promise<ParcelResult> {
     return this.database.transaction(WRITES, async (manager) => {
       const locked = await this.lock(manager, organizationId, id);
@@ -433,8 +422,8 @@ export class ParcelsRepository {
     });
   }
 
-  // The driver's run for today (UTC), opened if there is none yet, in one statement: the unique key finds today's run,
-  // and LAST_INSERT_ID(id) answers its id instead of a new one. No lock or read order is needed for one run a day.
+  // Opens or finds today's (UTC) run in one statement: the unique key (organization, driver, day) turns a second
+  // insert into an update, and LAST_INSERT_ID(id) makes insertId return the existing run's id. No lock is needed.
   private async todaysRun(manager: EntityManager, organizationId: string, driverId: string, actorId: string): Promise<string> {
     const result = await manager.query(
       `INSERT INTO dispatch_runs (organization_id, driver_id, run_date, created_by_user_id) VALUES (?, ?, UTC_DATE(), ?)
@@ -444,8 +433,8 @@ export class ParcelsRepository {
     return String(result.insertId);
   }
 
-  // Shared by proof changes and confirmation. A linked driver acts only on their own assignment, even with a full
-  // grant; a permitted non-driver (e.g. a dispatcher) may help with any parcel. The caller holds the parcel lock.
+  // A user linked to a driver profile may act only on parcels assigned to them, even with 'all' scope; a non-driver
+  // with the permission (e.g. a dispatcher) may act on any parcel.
   private async isOtherDriver(manager: EntityManager, organizationId: string, actorId: string, driverId: string | null): Promise<boolean> {
     const own = await manager
       .createQueryBuilder()
@@ -458,7 +447,7 @@ export class ParcelsRepository {
     return !!own && String(own.id) !== driverId;
   }
 
-  // Draws waybill numbers until one is free. A refused INSERT undoes only itself, so the transaction carries on.
+  // A duplicate-key error rolls back only that INSERT in MySQL, so the transaction can retry with a new number.
   private async insertParcel(manager: EntityManager, values: Partial<Parcel>): Promise<string> {
     for (let attempt = 1; ; attempt++) {
       try {
@@ -487,8 +476,8 @@ export class ParcelsRepository {
     });
   }
 
-  // Any company's parcel, by its tracking number alone (unique across companies), for the public tracking page. A
-  // draft hasn't been handed over yet, and a suspended company's parcels aren't shown.
+  // Not scoped to a company: tracking numbers are unique across companies. Drafts and parcels of a suspended company
+  // are hidden.
   async track(trackingNumber: string): Promise<ParcelTracking | null> {
     const [parcel]: Row[] = await this.database.query(
       `SELECT parcel.id, parcel.tracking_number AS trackingNumber, parcel.lifecycle_status AS status, company.name AS company
@@ -528,8 +517,7 @@ export class ParcelsRepository {
     return rows.map(toEvent);
   }
 
-  // Holds the parcel's row until the transaction ends, and answers where it is and its proof files; null when it isn't
-  // in the company.
+  // SELECT ... FOR UPDATE: holds the parcel row until the transaction ends. Null when it isn't in the company.
   private async lock(manager: EntityManager, organizationId: string, id: string): Promise<{ status: ParcelStatus; proof: ProofFileIds; driverId: string | null } | null> {
     const [row] = await manager.query(
       `SELECT parcel.lifecycle_status AS status, parcel.assigned_driver_id AS driverId, ${PROOF_COLUMNS} FROM parcels parcel WHERE parcel.id = ? AND parcel.organization_id = ? FOR UPDATE`,
@@ -543,7 +531,6 @@ export class ParcelsRepository {
     return row;
   }
 
-  // `lock` holds the parcel's row until the transaction ends.
   private async findOne(manager: EntityManager, organizationId: string, id: string, lock = false): Promise<ParcelRecord | null> {
     if (lock && !(await this.lock(manager, organizationId, id))) return null;
     const row = await this.findRow(manager, organizationId, id);

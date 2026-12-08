@@ -2,9 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { formatDate, formatNumber } from '@utils/format';
 import type { SigninDay } from '../api';
 
-// One bar for each day showing its failed sign-ins, no chart library. The busiest day fills the height; a day with
-// none is a thin tick. A hover tooltip reaches only a mouse, so the numbers are also in a table that anyone can open,
-// by keyboard or touch.
+// A hover tooltip reaches only a mouse, so the numbers are also in a table that opens by keyboard or touch.
 export function SigninsByDay({ days }: { days: SigninDay[] }) {
 	const { t, i18n } = useTranslation('platform');
 	const tallest = Math.max(0, ...days.map((entry) => entry.failedSignIns));

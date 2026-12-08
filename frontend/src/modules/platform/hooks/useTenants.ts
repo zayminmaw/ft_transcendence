@@ -14,8 +14,7 @@ import type {
 } from '../api';
 import { platformErrorKey } from '../errors';
 
-// The tenant list with its search, status filter, sort and paging. Changing anything but the page goes back to
-// page 1. The previous page stays on screen while the next one loads; platform data is never company data.
+// Changing anything but the page goes back to page 1.
 export function useTenants() {
 	const [search, setSearchValue] = useState('');
 	const [status, setStatusValue] = useState<TenantStatusFilter>('all');
@@ -85,7 +84,6 @@ export function useTenants() {
 	};
 }
 
-// One tenant's details, for the details and administrators pages.
 export function useTenantDetails(tenantId: string) {
 	const { data, isPending, isError } = useQuery({
 		queryKey: [...tenantsQueryKey(), 'details', tenantId],

@@ -22,7 +22,7 @@ export interface CompanyRole {
   description: string | null;
 }
 
-// One role for the Roles & permissions view: what it allows and how many people hold it in this company.
+// members counts this company's memberships with the role, active or not.
 export interface RoleOverview {
   code: string;
   name: string;
@@ -50,20 +50,18 @@ interface MemberRow {
   mustChangePassword: number | boolean;
 }
 
-// The people of one company: their account, role and membership. Every people query is scoped to the company;
-// roles are shared by every company.
+// Every people query is scoped to the company; roles are shared by every company.
 @Injectable()
 export class MembersRepository {
   constructor(private readonly database: DataSource) {}
 
-  // The roles a member may be given: every company role, never platform_admin; sorted by name for the dropdown.
   async companyRoles(): Promise<CompanyRole[]> {
     const roles = await this.database.getRepository(Role).find({ where: { code: Not(PLATFORM_ADMIN_ROLE) }, order: { name: 'ASC' } });
     return roles.map(({ id, code, name, description }) => ({ id, code, name, description }));
   }
 
-  // Every company role (never platform_admin) in the seed's order, its permissions in the docs' order, and how many
-  // people hold it here, switched off or not. Roles are shared by every company; only the counts are this company's.
+  // Roles and their permissions are ordered by id (the order the migrations inserted them); only the counts are
+  // this company's.
   async roleOverview(organizationId: string): Promise<RoleOverview[]> {
     const roles = await this.database.getRepository(Role).find({ where: { code: Not(PLATFORM_ADMIN_ROLE) }, order: { id: 'ASC' } });
     const grants = await this.database.getRepository(RolePermission).find({
@@ -95,7 +93,7 @@ export class MembersRepository {
     return (await this.query(organizationId, userId))[0];
   }
 
-  // A new account that must change its password, and its active membership, in one transaction.
+  // The admin chose the password, so the person must change it at their first login.
   async create(organizationId: string, input: NewMember): Promise<Member> {
     const userId = await this.database.transaction(async (manager) => {
       const id = await createAccount(manager, {

@@ -15,7 +15,6 @@ export async function askVisible(questions: string[]): Promise<string[]> {
   }
 }
 
-// Reads a line without showing it. Needs a real terminal.
 export function askHidden(question: string): Promise<string> {
   return new Promise((resolve, reject) => {
     if (!stdin.isTTY) {

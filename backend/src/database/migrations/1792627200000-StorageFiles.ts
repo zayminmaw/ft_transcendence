@@ -1,7 +1,6 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-// Files kept by the storage module (proof-of-delivery photos first). The bytes live on disk under STORAGE_DIR; this row
-// holds the company that owns the file and what the client sent.
+// The bytes live on disk under STORAGE_DIR; the row holds the owning company and what the client sent.
 export class StorageFiles1792627200000 implements MigrationInterface {
   // MariaDB DDL commits implicitly.
   transaction = false;

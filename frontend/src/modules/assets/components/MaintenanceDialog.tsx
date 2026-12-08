@@ -14,7 +14,6 @@ import {
 import { assetErrorKey } from '../utils/errors';
 import { toMaintenanceValues } from '../utils/maintenanceFormValues';
 
-// Records a service, repair or inspection, and the condition the asset is in afterwards (assets.log_maintenance).
 // Mounted only while open, so every opening starts from today's date.
 export function MaintenanceDialog({ asset, onClose }: { asset: Asset; onClose: () => void }) {
 	const { t } = useTranslation('assets');
@@ -26,7 +25,7 @@ export function MaintenanceDialog({ asset, onClose }: { asset: Asset; onClose: (
 		formState: { errors },
 	} = useForm<MaintenanceFormValues, unknown, MaintenanceFormOutput>({
 		resolver: zodResolver(maintenanceSchema),
-		// 'YYYY-MM-DD' in the browser's time zone.
+		// en-CA formats the date as 'YYYY-MM-DD', in the browser's time zone.
 		defaultValues: {
 			...MAINTENANCE_DEFAULT_VALUES,
 			serviceDate: new Date().toLocaleDateString('en-CA'),

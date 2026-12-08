@@ -16,9 +16,7 @@ export type SidebarContentProps = {
 	onNavigate?: () => void;
 	// Replaces the scope card at the top, e.g. with the active workspace and account card.
 	header?: ReactNode;
-	// Compact workspace selector placed at the bottom of the sidebar above footer actions.
 	workspaceSelector?: ReactNode;
-	// Shown under the workspace selector, e.g. profile and log out.
 	footer?: ReactNode;
 };
 

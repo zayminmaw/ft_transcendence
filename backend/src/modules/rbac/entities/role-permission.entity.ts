@@ -2,7 +2,7 @@ import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
 import { Permission } from './permission.entity';
 import { Role } from './role.entity';
 
-// Mirrors `role_permissions`: which permissions a role has, and whether for everything or only "their own".
+// scope 'assigned_only' limits the permission to records assigned to the user (e.g. a driver's own parcels).
 @Entity('role_permissions')
 export class RolePermission {
   @PrimaryColumn({ name: 'role_id', type: 'int', unsigned: true })

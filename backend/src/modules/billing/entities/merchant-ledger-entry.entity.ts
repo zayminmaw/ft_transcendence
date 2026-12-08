@@ -3,8 +3,7 @@ import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeor
 export const LEDGER_REFERENCE_TYPES = ['cod_credit', 'delivery_fee_debit', 'payout_disbursement', 'manual_adjustment', 'invoice_offset'] as const;
 export type LedgerReferenceType = (typeof LEDGER_REFERENCE_TYPES)[number];
 
-// Mirrors `merchant_ledger_entries`: one line of a merchant's running balance. A line is never changed after it is
-// written. DECIMAL columns stay strings.
+// One line of a merchant's running balance. A line is never changed after it is written.
 @Entity('merchant_ledger_entries')
 export class MerchantLedgerEntry {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })

@@ -3,7 +3,7 @@ import type { RequestMeta } from '../../common/context/request-meta';
 import type { TenantContext } from '../../common/types/authenticated-request';
 import { ID_PATTERN } from '../../common/ids';
 import { AuditService } from '../audit';
-import { buildCsv } from './csv';
+import { buildCsv } from '../../common/csv';
 import type { CreateInvoiceDto } from './dto/create-invoice.dto';
 import type { InvoiceExportQueryDto, InvoiceQueryDto } from './dto/invoice-query.dto';
 import type { InvoiceClientsQueryDto } from './dto/invoice-clients-query.dto';
@@ -14,7 +14,6 @@ import { InvoicesRepository } from './invoices.repository';
 import { fromCents, toCents } from './money';
 import type { BillableParcel, InvoiceView } from './types/invoice';
 
-// Who is asking: the verified company, and the account, for the invoice and the audit row.
 export interface InvoiceActor {
   tenant: TenantContext;
   userId: string;
@@ -39,10 +38,9 @@ const view = (invoice: Invoice, parcels: BillableParcel[]): InvoiceView => ({
   items: parcels.map((parcel) => ({ parcelId: parcel.id, trackingNumber: parcel.trackingNumber, deliveryFee: parcel.deliveryFee })),
 });
 
-// Finance bills a merchant for the delivery fees of the parcels delivered in a period. One transaction picks the
-// delivered parcels that are not on an invoice yet, saves the invoice as a draft with one line per parcel, and audits
-// it. Only the delivery fee is billed (DEC-12 leaves COD to the ledger), so the COD and surcharge columns stay at zero.
-// Generating an invoice never changes the merchant's balance.
+// An invoice lists the delivery fees of a merchant's parcels delivered in a period that aren't on an invoice yet. COD
+// is handled by the ledger, so the COD and surcharge columns stay at zero. Invoices never change the merchant's
+// balance: the fees were already debited at the COD handover.
 @Injectable()
 export class InvoicesService {
   constructor(private readonly invoices: InvoicesRepository, private readonly audit: AuditService) {}
@@ -54,9 +52,7 @@ export class InvoicesService {
   async list(tenant: TenantContext, query: InvoiceQueryDto) {
     if (query.periodStart && query.periodEnd && query.periodStart > query.periodEnd) throw new BadRequestException(INVOICE_BAD_PERIOD);
     const { items, total } = await this.invoices.list(tenant.organizationId, query);
-    const summary = typeof this.invoices.summary === 'function'
-      ? await this.invoices.summary(tenant.organizationId, query.clientId)
-      : undefined;
+    const summary = await this.invoices.summary(tenant.organizationId, query.clientId);
     return {
       items: items.map((invoice) => ({
         id: invoice.id, invoiceNumber: invoice.invoiceNumber, clientId: invoice.clientId,
@@ -67,11 +63,10 @@ export class InvoicesService {
         totalCodCollected: invoice.totalCodCollected, netAmountDue: invoice.netAmountDue, createdAt: invoice.createdAt.toISOString(),
       })),
       total, page: query.page, pageSize: query.pageSize,
-      ...(summary ? { summary } : {}),
+      summary,
     };
   }
 
-  // Exports filtered company invoices as RFC-4180 CSV with formula-injection neutralization and records an access audit row.
   async exportCsv(actor: InvoiceActor, query: InvoiceExportQueryDto): Promise<string> {
     if (query.periodStart && query.periodEnd && query.periodStart > query.periodEnd) throw new BadRequestException(INVOICE_BAD_PERIOD);
     const organizationId = actor.tenant.organizationId;
@@ -132,7 +127,7 @@ export class InvoicesService {
       const client = await this.invoices.lockClient(manager, organizationId, body.clientId);
       if (!client) throw new NotFoundException(INVOICE_MERCHANT_NOT_FOUND);
 
-      // Read after the lock: an invoice that ran first for this merchant has committed by now.
+      // Read after the merchant lock, so parcels taken by a concurrent invoice for this merchant are already excluded.
       const parcels = await this.invoices.billable(manager, organizationId, body.clientId, body.periodStart, body.periodEnd);
       if (parcels.length === 0) throw new ConflictException(INVOICE_NOTHING_TO_BILL);
       const total = fromCents(parcels.reduce((sum, parcel) => sum + toCents(parcel.deliveryFee), 0n));
@@ -156,9 +151,8 @@ export class InvoicesService {
     });
   }
 
-  // A draft becomes issued, and the issue date and due date count from today, since a draft can wait for days. Only a
-  // draft can be issued, so a second request, or one for an invoice already paid, is refused and changes nothing.
-  // Issuing never changes the merchant's balance: the fees were taken at the COD handover (DEC-12).
+  // The issue and due dates are reset to count from today, since a draft can wait for days. Only a draft can be
+  // issued, so a repeated request is refused.
   async issue(actor: InvoiceActor, invoiceId: string): Promise<InvoiceView> {
     const organizationId = actor.tenant.organizationId;
     if (!ID_PATTERN.test(invoiceId)) throw new NotFoundException(INVOICE_NOT_FOUND);

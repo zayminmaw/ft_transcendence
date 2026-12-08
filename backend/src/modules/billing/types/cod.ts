@@ -1,4 +1,4 @@
-// A delivered parcel waiting for its cash to be checked.
+// A delivered parcel not yet in a settlement.
 export type DeliveredParcel = {
   id: string;
   trackingNumber: string;
@@ -18,7 +18,7 @@ export type SettlementView = {
   discrepancyAmount: string;
   settledAt: string;
   parcels: { id: string; trackingNumber: string; codAmount: string }[];
-  // True when the same reference was sent before: nothing new was recorded.
+  // True when the reference was already used: nothing new was recorded.
   repeated: boolean;
 };
 

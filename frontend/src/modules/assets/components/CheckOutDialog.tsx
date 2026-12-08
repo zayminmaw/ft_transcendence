@@ -6,7 +6,7 @@ import type { Asset } from '../api';
 import { useAssetMutations } from '../hooks/useAssetMutations';
 import { assetErrorKey } from '../utils/errors';
 
-// Hands an asset in the depot to a driver (assets.assign). Mounted only while open.
+// Mounted only while open, so the fields start fresh each time.
 export function CheckOutDialog({ asset, onClose }: { asset: Asset; onClose: () => void }) {
 	const { t } = useTranslation('assets');
 	const { toast } = useToast();

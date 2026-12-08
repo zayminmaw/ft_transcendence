@@ -85,8 +85,8 @@ export function CashHandoverPage() {
 				});
 			},
 			onError: (error) => {
-				// A 4xx is a definite refusal and can be corrected. Transport/5xx errors may follow a commit:
-				// keep the frozen request and offer only its exact idempotent retry.
+				// A 4xx is a refusal the cashier can correct. A network error or 5xx may come after the handover was
+				// saved, so keep the request frozen and only allow resending it unchanged (same reference).
 				if (error instanceof ApiError && error.status < 500) setAttempt(null);
 			},
 		});

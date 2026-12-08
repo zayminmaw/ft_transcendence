@@ -13,7 +13,6 @@ function nameOf(names: Record<string, string>, key: string): string {
 	return names[key] ?? key.replace(/_/g, ' ').replace(/^./, (letter) => letter.toUpperCase());
 }
 
-// How active the company has been and what it changed, as counts. Needs admin.audit_logs, like the audit trail.
 export function InsightsPage() {
 	const { t, i18n } = useTranslation('insights');
 	const { t: audit } = useTranslation('audit');

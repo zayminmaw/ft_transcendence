@@ -7,13 +7,8 @@ import { fileProblem, PDF_TYPE } from '@utils/upload';
 import { ApiError, apiRequest } from '@services/api-client';
 import { parcelPath, type ParcelDetails, type ProofFile, type ProofKind } from '../api';
 
-// What the server takes: one file of at most 10 MB.
+// The server's upload limit (it answers 413 above it).
 const MAX_BYTES = 10 * 1024 * 1024;
-
-// A refusal's own message (the API words each one), or `fallback` when no answer came or the server failed.
-export function refusalMessage(error: unknown, fallback: string) {
-	return error instanceof ApiError && error.status < 500 ? error.message : fallback;
-}
 
 // Every upload and removal of one parcel's proof, so the page can wait for them before confirming.
 const proofMutationKey = (parcelId: string) => tenantQueryKey('parcels', 'proof', parcelId);
@@ -22,8 +17,7 @@ export function useProofBusy(parcelId: string) {
 	return useIsMutating({ mutationKey: proofMutationKey(parcelId) }) > 0;
 }
 
-// One kind of proof of a parcel out for delivery: checking and uploading a file (with how far it has got, 0 to
-// 100), replacing the one before, and removing it. The saved file shows in the parcel's cached details at once.
+// The saved or removed file is written into the parcel's cached details at once, without waiting for a refetch.
 export function useProofFile(parcelId: string, kind: ProofKind, accept: string[]) {
 	const { t } = useTranslation('parcels');
 	const queryClient = useQueryClient();

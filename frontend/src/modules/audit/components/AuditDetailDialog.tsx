@@ -17,8 +17,7 @@ import {
 import { ActionBadge } from './ActionBadge';
 import { ChangeChip } from './ChangeChip';
 
-// One entry in full: who, what, when, from where, and every recorded field. `entry` shows at once; the details
-// request adds the user agent.
+// `entry` shows at once; the details request adds the user agent.
 export function AuditDetailDialog({
 	entry,
 	detail,

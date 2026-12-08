@@ -8,9 +8,8 @@ import { tenantsQueryKey } from '@utils/query-keys';
 import type { ActivityFilter, ActivitySortKey, TenantActivity, TenantActivityParams } from '../api';
 import { platformErrorKey } from '../errors';
 
-// The tenant management events with their search, action filter, sort and paging, newest first by default. Like
-// useTenants, changing anything but the page goes back to page 1. The key sits under tenantsQueryKey, so every
-// tenant change refreshes it.
+// Changing anything but the page goes back to page 1. The key sits under tenantsQueryKey, so every tenant change
+// refreshes it.
 export function useTenantActivity() {
 	const { t } = useTranslation('platform');
 	const { toast } = useToast();

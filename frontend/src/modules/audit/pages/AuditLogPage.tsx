@@ -13,7 +13,6 @@ function dayBound(day: string, end: boolean): string | undefined {
 	return new Date(`${day}T${end ? '23:59:59.999' : '00:00:00.000'}`).toISOString();
 }
 
-// The company's audit trail: who changed what, when and from where. Needs admin.audit_logs.
 export function AuditLogPage() {
 	const { t } = useTranslation('audit');
 	const [module, setModule] = useState('');
@@ -32,7 +31,6 @@ export function AuditLogPage() {
 		pageSize,
 	});
 
-	// Changing a filter goes back to page 1.
 	const filter = (set: (value: string) => void) => (value: string) => {
 		set(value);
 		setPage(1);

@@ -11,8 +11,8 @@ interface Bucket {
 const MAX_BUCKETS = 10_000;
 const AUTH_FAILURE_LIMIT_PER_MINUTE = 60;
 
-// Fixed-window per-API-key rate limiter (falls back to client IP for unauthenticated discovery/spec routes).
-// Always attaches X-RateLimit-Limit, X-RateLimit-Remaining, and X-RateLimit-Reset headers; adds Retry-After on 429.
+// Fixed one-minute windows kept in process memory: per API key, or per client IP on the unauthenticated discovery and
+// spec routes. ApiKeyGuard also uses it to throttle failed key lookups per IP.
 @Injectable()
 export class PublicApiRateLimitGuard implements CanActivate {
   private readonly buckets = new Map<string, Bucket>();

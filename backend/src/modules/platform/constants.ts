@@ -110,7 +110,6 @@ export const ACTIVITY_SORT_COLUMNS: Record<
 	string
 > = { createdAt: "log.createdAt", tenant: "organization.name" };
 
-// The activity counts cover this many days.
 export const ACTIVITY_COUNT_DAYS = 7;
 
 // The Sign-ins page offers these ranges in days, counting today. Thirty matches the company activity dashboard.

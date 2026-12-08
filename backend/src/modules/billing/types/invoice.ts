@@ -22,7 +22,6 @@ export type InvoiceView = {
   items: InvoiceItemView[];
 };
 
-// One row returned by the repository for list/export views, joined with its merchant.
 export type InvoiceListRecord = {
   id: string;
   invoiceNumber: string;
@@ -41,7 +40,6 @@ export type InvoiceListRecord = {
   createdAt: Date;
 };
 
-// Company-wide (or merchant-scoped) invoice totals for summary strips.
 export type InvoiceSummaryStats = {
   total: number;
   draft: number;
@@ -51,5 +49,4 @@ export type InvoiceSummaryStats = {
   totalDeliveryFees: string;
 };
 
-// A delivered parcel that can go on an invoice.
 export type BillableParcel = { id: string; trackingNumber: string; deliveryFee: string };

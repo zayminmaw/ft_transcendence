@@ -5,7 +5,6 @@ import { createInviteUrl, useRoleName } from '@modules/auth';
 import { formatDate } from '@utils/format';
 import type { CreateInviteResponse } from '../api';
 
-// Shows the one-time invite link right after creation so the admin can copy and share it.
 export function InviteCreatedDialog({
 	created,
 	company,

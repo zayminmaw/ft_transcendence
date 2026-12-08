@@ -11,14 +11,13 @@ const toParcel = (row: ParcelRow): DeliveredParcel => ({
   codAmount: String(row.codAmount), deliveryFee: String(row.deliveryFee), deliveredAt: row.deliveredAt,
 });
 
-// The cash handovers of one company. The parcels table belongs to the parcels module, so it is only read here, by
-// plain queries, never changed. Every query is scoped to the company.
+// The parcels table belongs to the parcels module, so it is only read here, never changed. Every query is scoped to
+// the company.
 @Injectable()
 export class CodRepository {
   constructor(private readonly database: DataSource) {}
 
-  // Finance must also be able to settle a former employee's final cash. Keep this under billing's permission,
-  // without changing the employed-only choices used by dispatch and asset assignment.
+  // Also lists terminated drivers who still have unsettled delivered parcels, so their last cash can be handed over.
   async driverChoices(organizationId: string): Promise<{ id: string; name: string; employeeCode: string }[]> {
     const rows: { id: string; name: string; employeeCode: string }[] = await this.database.manager.createQueryBuilder()
       .select('e.id', 'id').addSelect("CONCAT(e.first_name, ' ', e.last_name)", 'name')
@@ -35,12 +34,12 @@ export class CodRepository {
   }
 
   inTransaction<T>(work: (manager: EntityManager) => Promise<T>): Promise<T> {
-    // Parcel and merchant rows are explicitly locked. Avoid gap locks on as-yet absent collections, so competing
-    // handovers can reach the unique-reference check and then compare the committed sheet after rollback.
+    // Parcel and merchant rows are locked explicitly. READ COMMITTED avoids gap locks on collection rows that don't
+    // exist yet, so a competing handover gets as far as the unique-reference check and, after its rollback, can read
+    // the committed settlement.
     return this.database.transaction('READ COMMITTED', work);
   }
 
-  // A driver of this company: the employee must belong to it, not only exist.
   async hasDriver(manager: EntityManager | null, organizationId: string, driverId: string): Promise<boolean> {
     const found = await (manager ?? this.database.manager)
       .createQueryBuilder()
@@ -60,8 +59,8 @@ export class CodRepository {
     return rows.map(toParcel);
   }
 
-  // The listed parcels that can be settled, locked until the transaction ends, so a second handover can't take the
-  // same ones. Ordered by merchant then parcel, so the merchant rows are locked in the same order every time.
+  // Locked until the transaction ends, so a second handover can't take the same parcels. Ordered by merchant so
+  // CodService locks the merchant rows in the same order every time.
   async lockWaiting(manager: EntityManager, organizationId: string, driverId: string, parcelIds: string[]): Promise<DeliveredParcel[]> {
     const rows: ParcelRow[] = await this.waitingQuery(manager, organizationId, driverId)
       .andWhere('p.id IN (:...parcelIds)', { parcelIds })
@@ -71,7 +70,7 @@ export class CodRepository {
     return rows.map(toParcel);
   }
 
-  // Delivered by this driver in this company, and no settlement has claimed it.
+  // Delivered by this driver and not yet in any settlement.
   private waitingQuery(manager: EntityManager, organizationId: string, driverId: string) {
     return manager
       .createQueryBuilder()

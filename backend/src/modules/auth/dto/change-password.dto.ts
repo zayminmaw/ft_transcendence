@@ -6,7 +6,7 @@ export class ChangePasswordDto {
   @MaxLength(1024)
   currentPassword!: string;
 
-  // The password rule (8-128 characters, ...) is checked by the service, which answers with PASSWORD_RULE.
+  // The password rule is checked by the service, which answers with the PASSWORD_RULE code.
   @IsString()
   @IsNotEmpty()
   @MaxLength(1024)

@@ -9,7 +9,6 @@ import { ChangePasswordForm } from '../components/ChangePasswordForm';
 import { DisplayNameForm } from '../components/DisplayNameForm';
 import { shownName, useMe, useRoleName } from '../hooks';
 
-// Skeleton mirroring the 2-column workspace profile layout while /me loads.
 function ProfileSkeleton() {
 	return (
 		<div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -58,9 +57,6 @@ function ProfileSkeleton() {
 	);
 }
 
-// Account profile rendered inside the standard DashboardLayout (/app/:companySlug/profile, /platform/profile, or
-// /profile). Primary editing forms sit on paper-white bordered cards on the left; read-only account metadata and
-// workspace access sit in cloud-surface summary panels on the right.
 export function ProfilePage() {
 	const { t, i18n } = useTranslation('auth');
 	const me = useMe();

@@ -49,8 +49,8 @@ const toListRecord = (row: RawInvoiceRow): InvoiceListRecord => ({
   createdAt: row.createdAt instanceof Date ? row.createdAt : new Date(row.createdAt),
 });
 
-// The invoices of one company. The parcels table belongs to the parcels module, so it is only read here, by plain
-// queries, never changed. Every query is scoped to the company.
+// The parcels table belongs to the parcels module, so it is only read here, never changed. Every query is scoped to
+// the company.
 @Injectable()
 export class InvoicesRepository {
   constructor(private readonly database: DataSource, private readonly ledger: LedgerRepository) {}
@@ -59,8 +59,8 @@ export class InvoicesRepository {
     return this.database.transaction(work);
   }
 
-  // The merchant, locked until the transaction ends, so two invoices for one merchant are made one after the other and
-  // the second one sees the parcels the first one took.
+  // Locked until the transaction ends, so two invoices for one merchant are made one after the other and the second
+  // sees the parcels the first one took.
   lockClient(manager: EntityManager, organizationId: string, clientId: string): Promise<Client | null> {
     return this.ledger.lockClient(manager, organizationId, clientId);
   }
@@ -135,7 +135,7 @@ export class InvoicesRepository {
     return { items: items.map((item) => ({ ...item, id: String(item.id) })), total, page: query.page, pageSize: query.pageSize };
   }
 
-  // Exact SQL decimal/count aggregates for the company (or one merchant when clientId is passed).
+  // Only the merchant filter applies; status, period and search don't.
   async summary(organizationId: string, clientId?: string): Promise<InvoiceSummaryStats> {
     const builder = this.database.getRepository(Invoice).createQueryBuilder('invoice')
       .select('COUNT(*)', 'total')
@@ -173,7 +173,7 @@ export class InvoicesRepository {
     return rows.map((row) => ({ id: String(row.id), trackingNumber: row.trackingNumber, deliveryFee: String(row.deliveryFee) }));
   }
 
-  // Delivered in the period (the last day included), with a delivery fee, and not on any invoice yet.
+  // The last day of the period is included. Parcels with no delivery fee are left out.
   async billable(manager: EntityManager, organizationId: string, clientId: string, periodStart: string, periodEnd: string): Promise<BillableParcel[]> {
     const rows: ParcelRow[] = await manager
       .createQueryBuilder()
@@ -194,8 +194,8 @@ export class InvoicesRepository {
     return rows.map((row) => ({ id: String(row.id), trackingNumber: row.trackingNumber, deliveryFee: String(row.deliveryFee) }));
   }
 
-  // The invoice number comes from the row's own id, so it is unique and rises with every invoice. The row is first
-  // saved under a throwaway number, because the id is not known before the insert.
+  // The invoice number is built from the row's id, which isn't known before the insert, so the row is first saved
+  // under a throwaway unique number.
   async insert(manager: EntityManager, values: Omit<Invoice, 'id' | 'invoiceNumber' | 'createdAt' | 'updatedAt'>): Promise<Invoice> {
     const repository = manager.getRepository(Invoice);
     const saved = await repository.save(repository.create({ ...values, invoiceNumber: `PENDING-${randomUUID()}` }));
@@ -209,7 +209,7 @@ export class InvoicesRepository {
     await repository.save(rows.map((row) => repository.create(row)));
   }
 
-  // The invoice, locked until the transaction ends, so two requests to issue it run one after the other.
+  // Locked until the transaction ends, so two requests to issue it run one after the other.
   lock(manager: EntityManager, organizationId: string, id: string): Promise<Invoice | null> {
     return manager.getRepository(Invoice).createQueryBuilder('invoice')
       .setLock('pessimistic_write')

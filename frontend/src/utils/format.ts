@@ -1,6 +1,5 @@
 // Every language shows Latin digits (1,234) and the Gregorian year (2026), whatever the locale's default.
-// Use formatNumber for counts (pages, rows, parcels). Money amounts are strings and get their own
-// formatter with the billing work, so they never pass through a JS number.
+// Use formatNumber for counts. Money amounts stay strings and never go through it, so they never become JS numbers.
 
 // A count that hasn't loaded yet (null or undefined) shows as a dash.
 export function formatNumber(

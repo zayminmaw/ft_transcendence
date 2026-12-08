@@ -10,7 +10,6 @@ const COLORS = [
 	'bg-warning text-warning-content',
 	'bg-neutral text-neutral-content',
 ];
-// sm fits beside a name in the sidebar card; lg heads the profile page.
 const SIZES = { sm: 'size-6 text-[0.625rem]', lg: 'size-20 text-2xl' };
 
 export function Avatar({

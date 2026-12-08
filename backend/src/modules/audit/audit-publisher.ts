@@ -8,8 +8,8 @@ export type AuditListener = (event: AuditEvent) => void | Promise<void>;
 
 const logger = new Logger('AuditPublisher');
 
-// Where alerts and real-time notifications will plug in. Listeners only hear about committed rows, and a failing
-// listener never affects the change that was audited.
+// Hands committed audit rows to listeners (the notifications module). Listeners only hear about committed rows, and a
+// failing listener never affects the change that was audited.
 class AuditPublisher {
 	private readonly listeners = new Set<AuditListener>();
 	private readonly pending = new WeakMap<QueryRunner, AuditEvent[]>();

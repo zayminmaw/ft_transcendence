@@ -2,7 +2,7 @@ import { useId, type SelectHTMLAttributes } from 'react';
 
 type SelectOption = { value: string; label: string };
 
-// A labelled dropdown for forms with its error below, like Input. List filters use SelectFilter instead.
+// For forms. List filters use SelectFilter.
 export function Select({
 	label,
 	error,

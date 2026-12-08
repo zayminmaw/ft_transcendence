@@ -27,7 +27,7 @@ export const ASSIGNABLE_STATUSES: readonly ParcelStatus[] = ['in_hub_sorted', 'f
 export const coordinatesLabel = (latitude: number | string, longitude: number | string) =>
 	`${Number(latitude).toFixed(6)}, ${Number(longitude).toFixed(6)}`;
 
-// "Van V-012 · PL-1234", or the driver's own vehicle when they have none checked out.
+// "Van V-012 · PL-1234", or "No vehicle checked out".
 export const vehicleLabel = (t: TFunction<'parcels'>, vehicle: ParcelVehicle | null) =>
 	vehicle
 		? [`${vehicle.name} ${vehicle.tag}`, vehicle.licensePlate].filter(Boolean).join(' · ')

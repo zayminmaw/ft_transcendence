@@ -6,7 +6,6 @@ import { ApiError, apiRequest } from '@services/api-client';
 import { tenantQueryKey } from '@utils/query-keys';
 import { auditSearch, type AuditEntry, type AuditFilters, type AuditPage } from '../api';
 
-// A page of the company's audit trail. The previous page stays on screen while the next one loads.
 export function useAuditLogs(
 	filters: AuditFilters,
 	{ enabled = true }: { enabled?: boolean } = {},

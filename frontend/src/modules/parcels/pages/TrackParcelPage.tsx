@@ -24,8 +24,8 @@ export function TrackParcelPage() {
 	const { trackingNumber } = useParams();
 	const navigate = useNavigate();
 	useEffect(() => {
-		document.title = 'Track a parcel — Transcend';
-	}, []);
+		document.title = t('track.pageTitle');
+	}, [t]);
 	const { tracked, trackingError, isTrackingPending, refetchTracking } =
 		useParcelTracking(trackingNumber);
 
@@ -138,7 +138,7 @@ function TrackingResult({ parcel }: { parcel: ParcelTracking }) {
 						{t('track.carriedBy', { company: parcel.company })}
 					</p>
 				</div>
-				{/* Every parcel has a history: creating it records the scheduled pickup. */}
+				{/* events[0] always exists: creating a parcel records its scheduled pickup. */}
 				<p className="flex items-center gap-2 rounded-full bg-base-200 px-3 py-1.5 text-xs font-medium">
 					<span
 						aria-hidden="true"

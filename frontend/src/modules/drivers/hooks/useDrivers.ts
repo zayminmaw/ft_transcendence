@@ -15,8 +15,6 @@ import {
 	type DriverStatusFilter,
 } from '../api';
 
-// The driver list with its search, duty status filter, sort and paging; everyone by last name by default.
-// Changing anything but the page goes back to page 1. The previous page stays on screen while the next one loads.
 export function useDrivers() {
 	const { t } = useTranslation('drivers');
 	const [search, setSearchValue] = useState('');
@@ -83,7 +81,6 @@ export function useDrivers() {
 	};
 }
 
-// One driver's details, for the details and edit pages.
 export function useDriverDetails(driverId: string) {
 	const { data, isPending, error } = useQuery({
 		queryKey: tenantQueryKey('drivers', 'details', driverId),

@@ -3,7 +3,7 @@ import { DataSource, IsNull } from 'typeorm';
 import { StorageFile } from './entities/storage-file.entity';
 import type { FileRecord, NewFile } from './types/storage-file';
 
-// Lookups are scoped to the company, so another company's file is simply not found. A null company means an account's
+// Lookups are scoped to the company, so another company's file is not found. A null company means an account's
 // files, which no company lookup reaches either. The one exception, findById, is only for signed links, where the
 // signature already proves the link was handed out for that file.
 @Injectable()

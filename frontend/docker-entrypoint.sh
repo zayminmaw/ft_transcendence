@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-# Generate self-signed SSL certificate if none exists
+# Generate a self-signed certificate on first start unless one is already there.
 mkdir -p /etc/nginx/ssl
 if [ ! -f /etc/nginx/ssl/server.crt ] || [ ! -f /etc/nginx/ssl/server.key ]; then
 	echo "Generating self-signed SSL/TLS certificate for localhost..."

@@ -3,15 +3,16 @@ import { tenantQueryKey } from '@utils/query-keys';
 import { apiRequest } from '@services/api-client';
 import type { Payout, PayoutValues } from '../api';
 
-// Paying a merchant out. The balance changed, so every client answer is refreshed, also after a refusal: the balance
-// may have moved on in the meantime.
+// Every client query is refreshed, also after a refusal: the balance may have moved on in the meantime.
 export function usePayout() {
 	const queryClient = useQueryClient();
-	// POST /api/billing/payouts
 	const payout = useMutation({
+		// A company switch while POST is in flight must not redirect its cache refresh.
+		onMutate: () => ({ clientsKey: tenantQueryKey('clients') }),
 		mutationFn: (values: PayoutValues) =>
 			apiRequest<Payout>('billing/payouts', { method: 'POST', body: JSON.stringify(values) }),
-		onSettled: () => queryClient.invalidateQueries({ queryKey: tenantQueryKey('clients') }),
+		onSettled: (_data, _error, _values, context) =>
+			context && queryClient.invalidateQueries({ queryKey: context.clientsKey }),
 	});
 
 	return {

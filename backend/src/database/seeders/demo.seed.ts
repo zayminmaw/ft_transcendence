@@ -23,7 +23,7 @@ interface DemoAccount {
   username: string;
   email: string;
   platformAdmin?: boolean;
-  // Logs in with the demo password, then must choose a new one (auth part 2a's first-login change).
+  // Logs in with the demo password, then must choose a new one.
   mustChangePassword?: boolean;
   memberships: { company: string; role: string; active?: boolean }[];
 }
@@ -66,7 +66,7 @@ const merchant = (
   operationalNotes: null, isActive: true, ...extra,
 });
 
-// Merchants for the Clients pages and, later, parcels. Balances stay 0: only billing's ledger entries change them.
+// Balances stay 0: only billing's ledger entries change them.
 export const DEMO_CLIENTS: Record<string, DemoClient[]> = {
   'meridian-courier': [
     merchant('CL-0001', 'Paper & Co.', 'Rana Haddad', '+962 7 9555 0142', 'billing@paperco.example.test', '14 Wasfi Al Tal Street, Amman', {

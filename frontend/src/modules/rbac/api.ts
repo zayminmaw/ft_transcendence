@@ -1,6 +1,5 @@
 import { apiDownload, apiRequest } from '@services/api-client';
 
-// /api/members: the people of the company that is open (the API client sends its X-Organization-Id).
 export type Member = {
 	userId: string;
 	username: string;
@@ -14,8 +13,8 @@ export type Member = {
 };
 export type AssignableRole = { code: string; name: string; description: string | null };
 export type NewMember = { username: string; email: string; password: string; roleCode: string };
-// /api/members/roles: what each company role allows (read-only; roles are shared by every company) and how many people
-// hold it in this one. scope "assigned_only" means only their own records.
+// Roles are shared by every company, so they are read-only here; `members` counts this company only. Scope
+// "assigned_only" means only the records assigned to that person.
 export type RoleOverview = {
 	code: string;
 	name: string;

@@ -53,7 +53,7 @@ function formErrorKey(error: unknown) {
 		: 'errors.unknown';
 }
 
-// The first-login screen and the profile page. onChanged runs after a change that worked; the fields empty again.
+// onChanged runs after a successful change, once the fields are cleared.
 export function ChangePasswordForm({
 	mode,
 	onChanged,

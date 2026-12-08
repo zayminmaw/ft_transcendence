@@ -6,9 +6,8 @@ import { tenantQueryKey } from '@utils/query-keys';
 import { apiRequest } from '@services/api-client';
 import type { LedgerPage } from '../api';
 
-// One merchant's ledger, newest line first. The previous page stays on screen while the next one loads, and a new
-// page size goes back to page 1. It sits under 'clients', so a payout or any other change that refreshes the client
-// answers refreshes the ledger too.
+// Under 'clients', so a payout or anything else that refreshes the client queries refreshes the ledger too. The
+// previous page stays on screen while the next loads, but never another merchant's.
 export function useMerchantLedger(clientId: string) {
 	const { t } = useTranslation('billing');
 	const [page, setPage] = useState(1);

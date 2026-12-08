@@ -10,8 +10,7 @@ export function isPlatformAuditForbidden(error: unknown): boolean {
 	return error instanceof ApiError && error.status === 403;
 }
 
-// A page of the platform-wide audit trail. Reads are audited on the server, so background refetches on focus or
-// reconnect are disabled; platform administrators refresh manually when needed.
+// Every read is audited on the server, so there are no background refetches on focus or reconnect.
 export function usePlatformAuditLogs(filters: AuditFilters) {
 	const { t } = useTranslation('platform');
 	const query = useQuery({
@@ -34,7 +33,7 @@ export function usePlatformAuditLogs(filters: AuditFilters) {
 	return query;
 }
 
-// One platform audit entry in full (including user agent) for the detail dialog. Opening it is audited as a read.
+// Opening an entry is audited as a read too.
 export function usePlatformAuditEntry(id: string | null) {
 	const { t } = useTranslation('platform');
 	const query = useQuery({

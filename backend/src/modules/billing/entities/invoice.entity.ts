@@ -3,8 +3,7 @@ import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateCol
 export const INVOICE_STATUSES = ['draft', 'issued', 'paid_via_balance_offset', 'paid_via_bank_transfer', 'overdue'] as const;
 export type InvoiceStatus = (typeof INVOICE_STATUSES)[number];
 
-// Mirrors `invoices`: one statement of a merchant's delivery fees for a period. DECIMAL columns stay strings, and the
-// DATE columns are plain 'YYYY-MM-DD' strings.
+// DATE columns are typed as 'YYYY-MM-DD' strings.
 @Entity('invoices')
 export class Invoice {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })

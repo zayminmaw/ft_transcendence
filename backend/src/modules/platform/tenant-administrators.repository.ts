@@ -51,8 +51,7 @@ export class TenantAdministratorsRepository {
     }));
   }
 
-  // Roles are shared by every company today, so this is every role but org_admin and platform_admin. Company-made
-  // roles would narrow it (and findMemberRole) by company.
+  // Roles are shared by every company, so this is every role but org_admin and platform_admin.
   async findMemberRoles(): Promise<MemberRole[]> {
     const roles = await this.database.getRepository(Role).find({ where: { code: Not(In(NON_MEMBER_ROLES)) }, order: { id: 'ASC' } });
     return roles.map(({ code, name, description }) => ({ code, name, description }));

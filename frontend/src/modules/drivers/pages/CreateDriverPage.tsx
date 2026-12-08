@@ -5,7 +5,6 @@ import { useCompanyPath } from '@hooks/useCompanyPath';
 import { DriverForm } from '../components/DriverForm';
 import { DRIVER_DEFAULT_VALUES } from '../constants';
 
-// /drivers/new, for drivers.manage.
 export function CreateDriverPage() {
 	const { t } = useTranslation('drivers');
 	const companyPath = useCompanyPath();

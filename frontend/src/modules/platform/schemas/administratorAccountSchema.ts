@@ -13,7 +13,6 @@ const emailSchema = z
 	.max(EMAIL_MAX_LENGTH, key('errors.emailMax'))
 	.regex(ACCOUNT_EMAIL_PATTERN, key('errors.accountEmail'));
 
-// A new tenant administrator's account, on the create tenant page and the assign administrator dialog.
 export const administratorAccountSchema = z.object({
 	username: z
 		.string()

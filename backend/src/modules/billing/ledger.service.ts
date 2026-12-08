@@ -8,10 +8,10 @@ const ID = /^[1-9]\d*$/;
 // The column counts characters (code points), not UTF-16 units, so an emoji is one.
 const DESCRIPTION_LENGTH = 255;
 
-// The one place a merchant's balance changes. A caller opens the transaction, calls `post`, and saves its own audit
-// row on the same manager. Bad input throws, which rolls the caller's transaction back; nothing is half written.
-// A balance may go below zero (the merchant then owes the courier), but the in-transit COD balance may not: money
-// can't leave transit that never entered it, so such a post is refused with 'pending_too_low' and nothing is written.
+// The only code that changes a merchant's balance. The caller opens the transaction, calls `post`, and writes its own
+// audit row on the same manager; bad input throws and rolls the caller's transaction back. The balance may go below
+// zero (the merchant then owes the courier), but pending COD may not: cash can't leave transit that never entered it,
+// so such a post returns 'pending_too_low' and writes nothing.
 @Injectable()
 export class LedgerService {
   constructor(private readonly ledger: LedgerRepository) {}

@@ -1,6 +1,6 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-// An account created by an admin, or reset by one, must replace its password at the next login (auth part 2a).
+// An account created or reset by an admin must replace its password at the next login.
 export class UserMustChangePassword1792540800000 implements MigrationInterface {
   // MariaDB DDL commits implicitly.
   transaction = false;

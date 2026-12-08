@@ -6,8 +6,7 @@ import { MANUAL_DISPATCH_STATUSES } from '../constants';
 import { useDriverMutations } from '../hooks/useDriverMutations';
 import { driverErrorKey } from '../utils/errors';
 
-// Sets a driver available, off duty or suspended (drivers.manage). Dispatch sets the on-run statuses. Mounted
-// only while open, so every opening starts from the driver's current status.
+// Mounted only while open, so every opening starts from the driver's current status.
 export function DutyStatusDialog({ driver, onClose }: { driver: Driver; onClose: () => void }) {
 	const { t } = useTranslation('drivers');
 	const { toast } = useToast();

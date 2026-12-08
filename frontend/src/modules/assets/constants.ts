@@ -38,7 +38,6 @@ export const ASSET_STATUSES: Exclude<AssetStatusFilter, 'all'>[] = [
 	'decommissioned',
 ];
 
-// The new asset form starts empty, as a new motorcycle.
 export const ASSET_DEFAULT_VALUES: AssetFormValues = {
 	assetTag: '',
 	assetName: '',
@@ -53,8 +52,7 @@ export const ASSET_DEFAULT_VALUES: AssetFormValues = {
 	notes: '',
 };
 
-// A new service log entry is free of charge until filled in and leaves the asset good. The service date is set to
-// today when the dialog opens.
+// serviceDate is filled with today's date when the dialog opens.
 export const MAINTENANCE_DEFAULT_VALUES: MaintenanceFormValues = {
 	serviceDate: '',
 	serviceType: '',

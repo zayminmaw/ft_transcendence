@@ -11,8 +11,8 @@ const actor = (request: AuthenticatedRequest): DriversActor => ({
   meta: requestMeta(request),
 });
 
-// The couriers of the company named by X-Organization-Id (checked by RolesGuard). Reading needs drivers.view; every
-// change needs drivers.manage, which replaces it. The fixed paths come before :driverId.
+// The company is the one named by X-Organization-Id, checked by RolesGuard. A method's @RequirePermission replaces the
+// class one. The fixed paths must stay above :driverId, or it would match them.
 @Controller('drivers')
 @RequirePermission('drivers.view')
 export class DriversController {

@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CompanyExportRepository } from './company-export.repository';
 import type {
   CompanyExportFile,
@@ -13,9 +13,7 @@ import type {
   ExportParcel,
   ExportSection,
 } from './company-export.types';
-import { type CsvSectionBlock, serializeCsvSections, serializeCsvTable } from './csv';
-
-export const EXPORT_NOW = Symbol('EXPORT_NOW');
+import { type CsvSectionBlock, serializeCsvSections, serializeCsvTable } from '../../common/csv';
 
 const ORGANIZATION_COLUMNS: readonly (keyof ExportOrganization & string)[] = [
   'id', 'name', 'slug', 'contactEmail', 'contactPhone', 'address', 'isActive', 'createdAt',
@@ -62,7 +60,7 @@ function safeFilenameSlug(slug: string): string {
   return cleaned || 'company';
 }
 
-// Explicit field-by-field projections prevent any unexpected repository property from leaking into exported files.
+// The sanitize* functions copy only the listed fields, so an extra property from the repository never reaches the file.
 function sanitizeOrganization(row: ExportOrganization): ExportOrganization {
   return {
     id: row.id,
@@ -193,10 +191,7 @@ function sanitizeInvoice(row: ExportInvoice): ExportInvoice {
 
 @Injectable()
 export class CompanyExportService {
-  constructor(
-    private readonly repository: CompanyExportRepository,
-    @Optional() @Inject(EXPORT_NOW) private readonly now: () => Date = () => new Date(),
-  ) {}
+  constructor(private readonly repository: CompanyExportRepository) {}
 
   async generate(
     organizationId: string,
@@ -210,7 +205,7 @@ export class CompanyExportService {
     if (!rawOrganization) throw new NotFoundException('Organization not found.');
 
     const organization = sanitizeOrganization(rawOrganization);
-    const timestamp = this.now();
+    const timestamp = new Date();
     const dateStamp = timestamp.toISOString().slice(0, 10);
     const slug = safeFilenameSlug(organization.slug);
 

@@ -3,8 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { useLogout } from '../hooks';
 import { LegalLinks } from './LegalLinks';
 
-// The bottom of the sidebar: your profile, the way out and the legal pages. Who is logged in shows in the card at the top
-// (WorkspaceScopeCard).
+// Who is logged in shows in WorkspaceScopeCard at the top of the sidebar, not here.
 export function AccountFooter({ profileTo = '/profile' }: { profileTo?: string }) {
 	const { t } = useTranslation('auth');
 	const logout = useLogout();
@@ -40,7 +39,7 @@ export function AccountFooter({ profileTo = '/profile' }: { profileTo?: string }
 	);
 }
 
-// A door with an arrow leaving it; mirrored in right-to-left languages so the arrow points out.
+// Mirrored in right-to-left languages so the arrow still points out.
 function LogOutIcon() {
 	return (
 		<svg
@@ -60,7 +59,6 @@ function LogOutIcon() {
 	);
 }
 
-// A head and shoulders, the usual sign for "your account".
 function UserIcon() {
 	return (
 		<svg

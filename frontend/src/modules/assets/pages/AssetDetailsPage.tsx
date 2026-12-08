@@ -13,8 +13,6 @@ import { MaintenanceDialog } from '../components/MaintenanceDialog';
 import { VEHICLE_CATEGORIES } from '../constants';
 import { useAssetDetails } from '../hooks/useAssets';
 
-// /assets/:assetId: one asset, who has it, and its check-out and service history. Checking out and in needs
-// assets.assign, logging a service assets.log_maintenance, editing assets.create.
 export function AssetDetailsPage() {
 	const { assetId = '' } = useParams();
 	const { t, i18n } = useTranslation('assets');

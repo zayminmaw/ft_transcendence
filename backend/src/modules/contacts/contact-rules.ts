@@ -1,5 +1,5 @@
-// Who may add whom as a contact: the role matrix in .docs/ERP-Logistics-System-Outline-v1.md. To change a rule, edit this
-// table and its test (test/contact-rules.test.cjs); nothing else holds it. A role missing from the table adds nobody and
+// Who may add whom as a contact. To change a rule, edit this
+// table; nothing else holds it. A role missing from the table adds nobody and
 // is added by nobody, which is how platform_admin stays out.
 export const ADD_RULES: Readonly<Record<string, readonly string[]>> = {
   org_admin: ['org_admin', 'dispatcher', 'hub_sorter', 'finance', 'hr_manager', 'fleet_lead', 'driver'],

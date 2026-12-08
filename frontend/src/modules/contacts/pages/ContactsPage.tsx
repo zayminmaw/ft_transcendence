@@ -12,8 +12,7 @@ import { RemoveContactDialog } from '../components/RemoveContactDialog';
 import { useContacts } from '../hooks/useContacts';
 import { distinctRoles, filterContacts, groupByRole } from '../utils/contactGroups';
 
-// Your saved colleagues in the open company, grouped by role, with their status. Status changes arrive through the
-// company's live connection (useLiveUpdates) and land in the same cached list this page reads.
+// Status changes from the live connection (useLiveUpdates) land in the same cached list this page reads.
 export function ContactsPage() {
 	const { t, i18n } = useTranslation('contacts');
 	const companyPath = useCompanyPath();

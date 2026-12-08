@@ -7,8 +7,8 @@ import { PAGE_SIZES } from '../../../common/paging';
 import { EMAIL_MAX_LENGTH, EMAIL_PATTERN } from '../../users/account-rules';
 import { CLIENT_SORTS, CLIENT_STATUSES, RATE_TIERS, type RateTier } from '../constants';
 
-// The same rules as the client form (frontend clientSchema) and the `clients` columns. Each field's rule is written
-// once and shared by both DTOs; the update DTO adds IsOmittable to the required ones.
+// Keep in step with the frontend clientSchema and the `clients` column sizes.
+
 // At most 8 decimals, like DECIMAL(10, 8) and DECIMAL(11, 8). The range is checked by IsLatitude / IsLongitude.
 const COORDINATE_PATTERN = /^-?\d{1,3}(\.\d{1,8})?$/;
 
@@ -34,7 +34,7 @@ export class CreateClientDto {
   @RequiredText(2000) defaultPickupAddress!: string;
   @Latitude() pickupLatitude?: string | null;
   @Longitude() pickupLongitude?: string | null;
-  // Only with clients.view_financials (checked by the service). Left out, a new client is on 'standard'.
+  // Only with clients.view_financials (checked by the service).
   @IsOptional() @Tier() rateProfileTier?: RateTier;
   @OptionalText(2000) operationalNotes?: string | null;
 }

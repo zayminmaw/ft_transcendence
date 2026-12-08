@@ -64,7 +64,6 @@ export class TenantsService {
     throw new ConflictException(isActive ? TENANT_ALREADY_ACTIVE : TENANT_ALREADY_SUSPENDED);
   }
 
-  // The organization fields a tenant answer shows.
   private toTenant(organization: Organization) {
     const { id, name, slug, contactEmail, contactPhone, address, isActive, createdAt, updatedAt } = organization;
     return { id, name, slug, contactEmail, contactPhone, address, isActive, createdAt, updatedAt };

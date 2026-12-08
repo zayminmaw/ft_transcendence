@@ -2,7 +2,6 @@ import type { ASSET_FIELDS, ASSET_SORTS, AssetCondition, AssetStatusFilter } fro
 import type { Asset } from '../entities/asset.entity';
 import type { AssetMaintenanceLog } from '../entities/asset-maintenance-log.entity';
 
-// What the asset form sets.
 export type AssetValues = Pick<Asset, (typeof ASSET_FIELDS)[number]>;
 // Left out (undefined) keeps the saved value.
 export type AssetChanges = Partial<AssetValues>;

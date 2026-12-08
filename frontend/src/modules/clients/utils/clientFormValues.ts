@@ -17,7 +17,6 @@ export function toClientValues(values: ClientFormOutput, withTier: boolean): Cli
 	};
 }
 
-// A saved client as form fields: nulls become empty fields.
 export function toClientFormValues(client: Client): ClientFormValues {
 	return {
 		clientCode: client.clientCode,

@@ -4,7 +4,7 @@ import type { Client } from '../api';
 import { useClientMutations } from '../hooks/useClientMutations';
 import { clientErrorKey } from '../utils/errors';
 
-// Archives an active client or reactivates an archived one (clients.delete). Its history stays either way.
+// Archiving keeps the client and its history; it only stops new parcels for the merchant.
 export function ArchiveClientDialog({
 	client,
 	open,

@@ -108,8 +108,8 @@ export class AuditController {
 	}
 }
 
-// Platform access does not include a company's business data (System-Technical-Architecture §4): the platform sees
-// that a tenant record changed, not the values.
+// Platform access does not include a company's business data: the platform sees that a tenant record changed, not the
+// values.
 function isTenantData(row: AuditLog): boolean {
 	return row.category === 'data' && row.organizationId !== null;
 }

@@ -4,8 +4,7 @@ import { formatDate } from '@utils/format';
 import type { LedgerEntry } from '../api';
 import { useMerchantLedger } from '../hooks/useMerchantLedger';
 
-// A merchant's ledger on its details page: every balance change, newest first, with the balance it left. A credit is
-// money the courier owes the merchant, a debit lowers it.
+// A credit is money the courier owes the merchant; a debit lowers it.
 export function MerchantLedger({ clientId }: { clientId: string }) {
 	const { t, i18n } = useTranslation('billing');
 	const {

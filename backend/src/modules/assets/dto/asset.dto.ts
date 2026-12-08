@@ -9,13 +9,12 @@ import {
   NOTES_MAX_LENGTH, RETURN_CONDITIONS,
 } from '../constants';
 
-// The same rules as the asset forms (frontend assetSchema and maintenanceSchema) and the columns.
+// Keep in step with the frontend assetSchema and maintenanceSchema and the column sizes.
 
 export class CreateAssetDto {
   @Code(64) assetTag!: string;
   @RequiredText(128) assetName!: string;
   @IsIn(ASSET_CATEGORIES) category!: AssetCategory;
-  // Left out: good, at no cost.
   @IsOptional() @IsIn(ASSET_CONDITIONS) currentCondition?: AssetCondition;
   @IsOptional() @Amount() acquisitionCost?: string;
   @IsOptional() @Amount() currentBookValue?: string;
@@ -48,13 +47,11 @@ export class CheckOutDto {
   @OptionalText(NOTES_MAX_LENGTH) notes?: string | null;
 }
 
-// The condition it came back in.
 export class CheckInDto {
   @IsIn(RETURN_CONDITIONS) condition!: (typeof RETURN_CONDITIONS)[number];
   @OptionalText(NOTES_MAX_LENGTH) notes?: string | null;
 }
 
-// A service, and the condition the asset left the workshop in.
 export class MaintenanceDto {
   @Day() serviceDate!: string;
   @RequiredText(128) serviceType!: string;

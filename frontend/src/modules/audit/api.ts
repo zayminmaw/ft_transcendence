@@ -34,12 +34,12 @@ export const AUDIT_MODULES = [
 ] as const;
 export type AuditModule = (typeof AUDIT_MODULES)[number];
 
-// What the module and action filters offer: only what something records, so no choice is always empty. Nothing
-// writes the staff module or the transfer action yet; offer them once something does.
+// The filters offer only what something records, so no choice is always empty. Nothing records the staff module or
+// the transfer action.
 const UNRECORDED: readonly string[] = ['staff', 'transfer'];
-// Sign-ins, sign-outs and a person's own password changes belong to the account, not to a company (their
-// organization_id is NULL), so they are in the platform log but never in a company's trail. An admin's password reset
-// is a company row (members module), so it stays.
+// The auth module (sign-ins, sign-outs, a person's own password and profile changes) is written with a NULL
+// organization_id, so it shows in the platform log but never in a company's trail. An admin's password reset is a
+// company row (members module), so it stays.
 const ACCOUNT_ONLY: readonly string[] = [
 	'auth',
 	'login',
@@ -60,7 +60,8 @@ export const AUDIT_FILTER_OPTIONS = {
 
 export type AuditChange = { before: unknown; after: unknown };
 
-// One audit entry as every audit endpoint returns it. Values were masked when the entry was written.
+// Secret-looking values are redacted when the entry is written; the server also masks or hides values the reader
+// may not see.
 export type AuditEntry = {
 	id: string;
 	occurredAt: string;
@@ -70,7 +71,7 @@ export type AuditEntry = {
 	action: AuditAction;
 	resource: { type: string | null; id: string | null; label: string | null };
 	params: Record<string, string | number | boolean | null>;
-	// null on the platform view of a company's business data.
+	// null when the reader may not see the values, e.g. the platform view of a company's business data.
 	changes: Record<string, AuditChange> | null;
 	category: 'data' | 'security' | 'platform' | 'access';
 	severity: 'info' | 'notice' | 'warning' | 'critical';

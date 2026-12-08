@@ -8,8 +8,8 @@ import { User } from '../../modules/users/entities/user.entity';
 // A demo courier: the driver form's values, the duty status, and the username of the account it signs in with.
 export type DemoDriver = DriverValues & Pick<DeliveryDriver, 'dispatchStatus'> & { account: string | null };
 
-// Meridian's couriers match the drivers screens' former sample data: one license expiring soon, one expired, one
-// account linked (samir.farah) and one driver-role account left to link (leen.mansour).
+// Meridian's couriers cover the screens' cases: licenses near and past expiry (fixed dates), one linked account
+// (samir.farah) and one driver-role account left to link (leen.mansour).
 export const DEMO_DRIVERS: Record<string, DemoDriver[]> = {
   'meridian-courier': [
     {

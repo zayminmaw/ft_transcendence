@@ -14,7 +14,7 @@ export class ListAuditLogsDto {
 	@Matches(KEY)
 	resourceType?: string;
 
-	// Up to 20 ids, comma-separated, e.g. an invoice and its payment.
+	// Up to 20 ids, comma-separated, so one history can cover a record and a related one.
 	@IsOptional()
 	@Matches(/^[\w.-]{1,64}(,[\w.-]{1,64}){0,19}$/)
 	recordId?: string;

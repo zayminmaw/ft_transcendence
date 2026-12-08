@@ -16,7 +16,7 @@ export function databaseOptions(env: DatabaseEnvironment): DataSourceOptions {
     timezone: 'Z',
     supportBigNumbers: true,
     bigNumberStrings: true,
-    // Each module keeps its entities in its own entities/ folder; migrations still own the schema.
+    // Only modules/*/entities/ is scanned: an entity file anywhere else is not registered.
     entities: [join(__dirname, '..', 'modules', '*', 'entities', '*.entity.js')],
     migrations: [join(__dirname, 'migrations', '*.js')],
     migrationsTransactionMode: 'none',

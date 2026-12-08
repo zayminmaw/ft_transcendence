@@ -63,7 +63,7 @@ docker compose ps
 - **Application (HTTPS):** `https://localhost` (`http://localhost:8080` automatically redirects `301` to HTTPS; change `FRONTEND_PORT` / `FRONTEND_HTTPS_PORT` in `.env` if ports are occupied on your host).
 - **API Liveness / Readiness:** `https://localhost/api/health` and `https://localhost/api/health/ready` (use `curl -k` with the auto-generated local self-signed certificate).
 - NGINX terminates TLS 1.2/1.3 and proxies `/api/` and `/socket.io/` to the internal NestJS backend; only NGINX ports are published to `127.0.0.1`. MariaDB and the backend run on the isolated `transcend_net` bridge network.
-- A one-shot `migrate` service applies all 20 TypeORM migrations automatically before the backend starts.
+- A one-shot `migrate` service applies all 23 TypeORM migrations automatically before the backend starts.
 - Stop containers without deleting database or upload volumes:
 
 ```sh
@@ -121,13 +121,11 @@ npm run dev:backend
 npm run dev:frontend
 ```
 
-**Quality gates & tests:**
+**Quality gates:**
 
 ```sh
-npm run verify                             # Lint + build backend & frontend + backend unit/security tests
-npm run test:db --prefix backend           # Full MariaDB migration & SQL integration test suite
+npm run verify                             # Lint + build backend & frontend
 npm run format:check --prefix frontend     # Prettier formatting check
-node frontend/scripts/check-translations.js --strict  # Verify EN/AR/TH translation parity
 ```
 
 ---
@@ -150,7 +148,7 @@ All four team members contributed as full-stack developers alongside their prima
 - **Work Organization & Task Breakdown:** Work was broken down by vertical domain module (Identity/RBAC, Platform Tenants, Clients, Drivers, Assets, Parcels, Billing/COD, Storage, Real-Time/Audit, i18n/RTL) with agreed DTO contracts, permission codes, and shared module exports (`index.ts`) so team members could work in parallel on short-lived branches (`<type>/<scope>/<description>`) with minimal merge conflicts.
 - **Project Management Tool:** **Notion** was used to maintain the product backlog, sprint plans, domain specifications, and task ownership, alongside **GitHub Pull Requests** for peer code reviews and linear squash/merge integration.
 - **Communication Channels & Meetings:** Day-to-day async coordination and quick technical discussions took place on **Discord**, while regular sprint planning, architecture reviews, and milestone syncs were held over **Google Meet**.
-- **Quality & Review Practices:** Conventional Commits, a Husky `pre-push` hook running `npm run verify` (ESLint, TypeScript/Vite/Nest builds, and security/unit tests), database integration tests (`test:db`), and automated translation parity checks (`check-translations.js`).
+- **Quality & Review Practices:** Conventional Commits, a Husky `pre-push` hook running `npm run verify` (ESLint and TypeScript/Vite/Nest builds).
 
 ---
 
@@ -169,7 +167,7 @@ All four team members contributed as full-stack developers alongside their prima
 ### Backend
 
 - **NestJS 11** (Express platform) + **TypeScript 5.9** — Modular monolith architecture with strict controller → service → repository separation and dependency injection.
-- **TypeORM 0.3.25** (`@nestjs/typeorm`, `mysql2`) — Entity modeling (25 entities) and 20 versioned migrations (`synchronize: false`).
+- **TypeORM 0.3.25** (`@nestjs/typeorm`, `mysql2`) — Entity modeling (27 entities) and 23 versioned migrations (`synchronize: false`).
 - **Socket.IO** (`@nestjs/websockets`, `@nestjs/platform-socket.io`) — Authenticated WebSocket gateway for tenant notifications and live presence.
 - **Security & Validation:** `argon2` (Argon2id password hashing), `@nestjs/jwt`, `helmet`, `@nestjs/throttler`, `cookie-parser`, `class-validator` / `class-transformer`, Multer + custom magic-byte signature validation.
 
@@ -193,7 +191,7 @@ All four team members contributed as full-stack developers alongside their prima
 
 ## Database Schema
 
-The database contains **25 TypeORM entities** managed by **20 versioned migrations** (`backend/src/database/migrations/`). Full column-level reference lives in [`.docs/Data-Dictionary-and-Entity-Relationship-Reference.md`](.docs/Data-Dictionary-and-Entity-Relationship-Reference.md).
+The database contains **27 TypeORM entities** managed by **23 versioned migrations** (`backend/src/database/migrations/`).
 
 ```mermaid
 erDiagram
@@ -228,6 +226,11 @@ erDiagram
     organizations ||--o{ storage_files : "stores files"
     organizations ||--o{ audit_logs : "audits"
     organizations ||--o{ company_activity_days : "tracks usage"
+    organizations ||--o{ member_invites : "invites into"
+    roles ||--o{ member_invites : "grants on signup"
+    users ||--o{ member_invites : "invited by"
+    organizations ||--o{ api_keys : "integrates via"
+    users ||--o{ api_keys : "created by"
 ```
 
 ### Tables, Key Fields & Data Types
@@ -241,6 +244,7 @@ erDiagram
 | **Drivers & Fleet** | `employees`, `delivery_drivers`, `assets`, `asset_assignments`, `asset_maintenance_logs` | `employee_code` (`VARCHAR(32)`), `personnel_type` (`ENUM`), `base_salary` (`DECIMAL(12,2)`), `license_number`, `duty_status` (`ENUM`), `asset_tag` (`VARCHAR(32)`), `condition_status` (`ENUM`), `checked_out_at` / `checked_in_at` (`TIMESTAMP`). |
 | **Billing & COD Ledger** | `driver_cod_collections`, `driver_cod_settlements`, `merchant_ledger_entries`, `invoices`, `invoice_items` | `expected_amount`, `collected_amount`, `handed_over_amount`, `discrepancy_amount`, `amount`, `balance_after`, `total_amount` (all `DECIMAL(12,2)`), `entry_type` / `status` (`ENUM`). |
 | **Storage & Audit** | `storage_files`, `audit_logs` | `stored_name` (`CHAR(36)` UUID), `original_name` (`VARCHAR(255)`), `mime_type` (`VARCHAR(128)`), `size_bytes` (`INT UNSIGNED`), `action`, `resource_type`, `outcome`, `before_values`/`after_values` (`JSON`), `retain_until` (`TIMESTAMP`). |
+| **Invites & Public API Keys** | `member_invites`, `api_keys` | `token_hash` / `key_hash` (`CHAR(64)` SHA-256, never the raw value), `role_id` (`INT UNSIGNED FK`), `email` (`VARCHAR(191)` nullable), `key_prefix` (`VARCHAR(20)`), `scopes` (`JSON`), `rate_limit_per_minute` (`INT UNSIGNED`), `expires_at` / `used_at` / `last_used_at` / `revoked_at` (`TIMESTAMP`). |
 
 ---
 
@@ -251,8 +255,11 @@ erDiagram
 | **Public Website & Legal Pages** | Landing, Product, Solutions, browser-local Contact brief, Privacy Policy (`/privacy`), Terms of Service (`/terms`), and 404 pages. | `zabu-bak`, `ataan`, `zmin` |
 | **Authentication & Session Security** | Email/username login, Argon2id hashing, rotating HttpOnly refresh cookies, reuse detection, multi-tab sync, forced first-login password change, and **Log in with 42** OAuth 2.0. | `wmin-kha`, `ataan` |
 | **User Profile & Avatar** | Self-service `/profile` page displaying workspaces and account info, display name & password updates, avatar upload/removal with initials fallback, and lightbox viewer. | `wmin-kha` |
-| **Platform Administration Portal** | Isolated `/platform` dashboard for platform admins to create, edit, suspend/reactivate courier organizations, assign/revoke tenant admins, and review platform activity. | `zmin`, `wmin-kha`, `zabu-bak` |
+| **Platform Administration Portal** | Isolated `/platform` dashboard for platform admins to create, edit, suspend/reactivate courier organizations, assign/revoke tenant admins, review tenant activity, a 7/30/90-day platform sign-ins report (successes, failures, session reuse), and a platform audit log. | `zmin`, `wmin-kha`, `zabu-bak` |
+| **Tenant Dashboard** | Role-based workspace overview with parcels, finance/COD, merchants, drivers, fleet, team access, contacts, and activity widgets, plus quick actions (new parcel, assign driver, cash handover, invite member); each widget and action only appears for roles with the matching permissions. | `zabu-bak` |
 | **People & Access (RBAC)** | Tenant user directory, account creation with generated one-time passwords, role assignment across 8 roles, password resets, deactivation/reactivation, and read-only role permissions overview. | `wmin-kha` |
+| **Member Invites & Invite Sign-Up** | Tenant admins create single-use invite links for a chosen role (7-day expiry, revocable, SHA-256 hashed tokens kept in the URL fragment); invitees create their own account on `/signup` and join the company with that role. | `zabu-bak` |
+| **Company Data Export** | Tenant-admin-only download of company data as JSON or CSV, either everything or one section (members, clients, drivers, assets, parcels, invoices); every export is written to the audit log. | `zabu-bak` |
 | **Company Contacts & Live Presence** | Role-matrix contact eligibility, add/remove company contacts grouped by role, and real-time `Online` / `Offline` / `Suspended` status via Socket.IO with 30s disconnect grace period. | `wmin-kha`, `zabu-bak` |
 | **Merchant Accounts (Clients)** | Tenant-scoped CRM with search/filter/sort/pagination, rate tiers, financial balance protection (`clients.view_financials`), archive/reactivate, and embedded ledger/invoices views. | `zmin`, `wmin-kha` |
 | **Parcels, Dispatch & Public Tracking** | Waybill generation (`TRC-...`) with QR/barcodes, step-by-step lifecycle transitions, driver/vehicle dispatch runs, assigned-only driver access, proof of delivery (signature pad, photo, PDF), and rate-limited public `/track` page. | `zmin`, `wmin-kha`, `zabu-bak` |
@@ -280,19 +287,19 @@ erDiagram
 | --- | --- | --- | --- | :---: | --- | --- |
 | 1 | **IV.1 Web** | Use a framework for both the frontend and backend | Major | **2** | Chosen to structure a large multi-domain ERP with strict type safety and clear module boundaries. Implemented with **React 19** (+ Vite, React Router 7, TanStack Query) on the frontend and **NestJS 11** on the backend. | `zabu-bak`, `wmin-kha`, `zmin`, `ataan` |
 | 2 | **IV.1 Web** | Implement real-time features using WebSockets or similar technology | Major | **2** | Essential for multi-user dispatch desks and finance teams working concurrently on the same parcels and cash handovers. Implemented via Socket.IO `EventsGateway` (`backend/src/modules/notifications/`) with JWT handshake auth, per-organization/per-user rooms, permission-filtered broadcasts, exponential reconnect backoff, and live presence (`frontend/src/hooks/useWebSocket.ts`, `useLiveUpdates.ts`). | `ataan`, `wmin-kha`, `zabu-bak` |
-| 3 | **IV.1 Web** | Use an ORM for the database | Minor | **1** | Ensures maintainable entity definitions and safe parameterized queries across 25 tables. Implemented with **TypeORM 0.3.25** (`@nestjs/typeorm`), 25 `@Entity` classes, and 20 versioned migrations (`backend/src/database/migrations/`). | `zabu-bak`, `wmin-kha`, `zmin` |
+| 3 | **IV.1 Web** | Use an ORM for the database | Minor | **1** | Ensures maintainable entity definitions and safe parameterized queries across 27 tables. Implemented with **TypeORM 0.3.25** (`@nestjs/typeorm`), 27 `@Entity` classes, and 23 versioned migrations (`backend/src/database/migrations/`). | `zabu-bak`, `wmin-kha`, `zmin` |
 | 4 | **IV.1 Web** | A complete notification system for all creation, update, and deletion actions | Minor | **1** | Keeps operators informed of every data mutation across modules. Backend `AuditNotifications` subscribes to every audited `create`, `update`, `status_change`, `assign`, `revoke`, `transfer`, `password_reset`, and `delete` event and emits `CREATE`/`UPDATE`/`DELETE` WebSocket notifications to authorized company members; frontend pairs `Toaster`/`useToast` feedback across all modules with `useLiveUpdates` live synchronization. | `ataan`, `zmin`, `wmin-kha` |
 | 5 | **IV.1 Web** | Custom-made design system with reusable components, color palette, typography, and icons (min. 10 reusable components) | Minor | **1** | Provides consistent, high-contrast operational UX across marketing, tenant, and platform areas. Defined in [`DESIGN.md`](DESIGN.md) and `frontend/src/styles.css` (custom `transcend` theme palette, typography classes, custom inline SVG icon system) with **19+ reusable components** in `frontend/src/global-components/` (`AnalyticsCard`, `Avatar`, `Breadcrumbs`, `Button`, `DashboardLayout`, `DetailItem`, `Dialog`, `ExpiryDate`, `ImageViewer`, `Input`, `PasswordInput`, `Select`, `Textarea`, `LanguageSwitcher`, `ModulePage`, `SelectFilter`, `SidebarContent`, `Table`/`TableToolbar`/`TablePagination`, `TipCard`, `Toaster`). | `zmin`, `zabu-bak`, `wmin-kha` |
 | 6 | **IV.1 Web** | Implement advanced search functionality with filters, sorting, and pagination | Minor | **1** | Operations teams routinely scan hundreds of parcels, merchants, drivers, assets, and audit logs. Implemented end-to-end with debounced search, status/queue filters, multi-column sorting, and server-side pagination across Parcels, Clients, Drivers, Assets, Audit Logs, Billing, and Platform Tenants. | `zmin`, `wmin-kha`, `ataan` |
 | 7 | **IV.1 Web** | File upload and management system | Minor | **1** | Needed for courier Proof of Delivery (photos, drawn signatures, scanned PDF notes) and user avatars. Implemented in `backend/src/modules/storage/` and `frontend/src/modules/parcels/components/ProofField.tsx` + `ProofPreview.tsx` + `AvatarForm.tsx`: supports multiple file types (JPEG, PNG, WebP, PDF, plus `.doc`/`.docx` rules), client & server MIME/size/magic-byte validation (`file-signature.ts`), tenant-isolated UUID storage with expiring HMAC signed URLs, inline image/PDF preview, XHR progress bar (`api-client.ts`), and file deletion. | `zmin`, `wmin-kha` |
-| 8 | **IV.2 A11y & i18n** | Support for multiple languages (at least 3 languages) | Minor | **1** | Supports multilingual courier teams across regions. Implemented with `i18next` + `react-i18next` (`frontend/src/app/i18n.ts`), `LanguageSwitcher.tsx`, **3 complete translations** (**English**, **Arabic**, **Thai**) across 13 namespaces, localized date/number formatting, and an automated CI/lint parity validator (`frontend/scripts/check-translations.js`). | `wmin-kha`, `ataan` |
+| 8 | **IV.2 A11y & i18n** | Support for multiple languages (at least 3 languages) | Minor | **1** | Supports multilingual courier teams across regions. Implemented with `i18next` + `react-i18next` (`frontend/src/app/i18n.ts`), `LanguageSwitcher.tsx`, **3 complete translations** (**English**, **Arabic**, **Thai**) across 13 namespaces, and localized date/number formatting. | `wmin-kha`, `ataan` |
 | 9 | **IV.2 A11y & i18n** | Right-to-left (RTL) language support | Minor | **1** | Provides native usability for Arabic-speaking teams rather than flipped text alone. Switching to Arabic sets `document.documentElement.dir = 'rtl'` dynamically, mirrors layouts via 117 CSS logical utilities (`ms-`, `me-`, `ps-`, `pe-`, `inset-s-`, `rtl:-scale-x-100`), isolates LTR tokens (`dir="ltr"` on emails, phone numbers, tracking codes), and switches seamlessly without reload. | `ataan`, `wmin-kha` |
 | 10 | **IV.3 User Management** | Standard user management and authentication | Major | **2** | Core identity foundation for every operator. Implemented with `/profile` (`ProfilePage.tsx`), profile display-name & password updates (`PATCH /api/auth/me`, `POST /api/auth/password`), avatar upload/removal with default initials avatar (`Avatar.tsx`), and company contacts ("friends") management with live online/offline/suspended status (`contacts/` module + `PresenceService`). | `wmin-kha` |
 | 11 | **IV.3 User Management** | Implement remote authentication with OAuth 2.0 (42) | Minor | **1** | Allows team members and 42 evaluators to sign in seamlessly using 42 Intra accounts without password entry. Implemented in `backend/src/modules/forty-two/` (`GET /api/auth/42`, `GET /api/auth/42/callback`) with one-time CSRF `state` cookies, callback rate limiting, email matching against active accounts, and **Log in with 42** on `LoginPage.tsx`. | `ataan` |
 | 12 | **IV.3 User Management** | Advanced permissions system | Major | **2** | Courier operations separate dispatch, sorting, fleet, HR, finance, and administration to protect payroll and COD balances. Implemented via 8 roles, 30+ granular permission codes (`roles`, `permissions`, `role_permissions`, `user_roles`), `RolesGuard`, `ParcelAccessGuard` (`assigned_only` driver isolation), field-level API redaction, user management CRUD (`members/` with safe deactivation for audit integrity), and permission-driven frontend routes/menus (`RequirePermission`, `useCan`). | `wmin-kha`, `zmin`, `zabu-bak` |
 | 13 | **IV.3 User Management** | An organization system | Major | **2** | Multi-tenancy is the core SaaS model of Transcend—each courier company operates in strict logical isolation. Implemented via `platform/tenants*`, `organizations/`, and `members/`: platform admins create, edit, and suspend/reactivate organizations (preserving accounting/audit integrity) and assign/revoke tenant admins; tenant admins add/deactivate users; users switch workspaces and execute full tenant-scoped CRUD inside each organization. | `zmin`, `wmin-kha`, `zabu-bak` |
 | 14 | **IV.3 User Management** | User activity analytics and insights dashboard | Minor | **1** | Gives company administrators visibility into workspace adoption and security events without exposing personal surveillance logs. Implemented via `backend/src/modules/insights/` (`GET /api/activity-insights?range=7\|30\|90`, `company_activity_days` recorder) and `InsightsPage.tsx` with active/total member KPIs, visits, business changes, security event counters, an accessible daily bar chart (`DayBars.tsx`), and role/module breakdowns. | `wmin-kha` |
-| 15 | **IV.1 Web** | Implement a public API to interact with the database with a secured API key, rate limiting, documentation, and at least 5 endpoints | Major | **2** | Enables external storefronts, warehouses, and ERPs to integrate with Transcend programmatically. Implemented in `backend/src/modules/public-api/` (`1794009600000-PublicApiKeys.ts`) with **14 endpoints** under `/api/v1` covering `GET`, `POST`, `PUT`, `PATCH`, and `DELETE` across parcels, clients, drivers, and assets; SHA-256 hashed organization-scoped API keys (`X-API-Key` / `Authorization: ApiKey`) with 6 granular scopes and Tenant Admin management (`/app/:companySlug/rbac/api-keys`); per-key rate limiting (`10–600 req/min`, `X-RateLimit-*` headers, `429` + `Retry-After`); OpenAPI 3.1.0 spec (`GET /api/v1/openapi.json`), markdown reference (`.docs/Public-API.md`), and an interactive `/api-docs` documentation and live request console. | `zabu-bak`, `wmin-kha`, `zmin`, `ataan` |
+| 15 | **IV.1 Web** | Implement a public API to interact with the database with a secured API key, rate limiting, documentation, and at least 5 endpoints | Major | **2** | Enables external storefronts, warehouses, and ERPs to integrate with Transcend programmatically. Implemented in `backend/src/modules/public-api/` (`1794009600000-PublicApiKeys.ts`) with **14 endpoints** under `/api/v1` covering `GET`, `POST`, `PUT`, `PATCH`, and `DELETE` across parcels, clients, drivers, and assets; SHA-256 hashed organization-scoped API keys (`X-API-Key` / `Authorization: ApiKey`) with 6 granular scopes and Tenant Admin management (`/app/:companySlug/rbac/api-keys`); per-key rate limiting (`10–600 req/min`, `X-RateLimit-*` headers, `429` + `Retry-After`); OpenAPI 3.1.0 spec (`GET /api/v1/openapi.json`), markdown reference ([`docs/public-api.md`](docs/public-api.md)), and an interactive `/api-docs` documentation and live request console. | `zabu-bak`, `wmin-kha`, `zmin`, `ataan` |
 
 ---
 
@@ -303,12 +310,12 @@ erDiagram
 - **Challenges & Solutions:** Ensuring Socket.IO connections respected access-token expiration and tenant permission boundaries without leaking data across companies—solved by authenticating handshakes via JWT middleware, scheduling disconnect timers at token expiry, and caching per-role permission checks on each broadcast. Solving bidirectional RTL text ordering glitches (phone numbers, merchant names, wire references, chevrons) using CSS logical properties, `rtl:-scale-x-100`, and `dir="ltr"` spans.
 
 ### `wmin-kha` — Product Owner & Developer
-- **Implemented:** Core authentication & session engine (Argon2id hashing, rotating HttpOnly refresh cookies with 10-second rotation grace window and reuse revocation, multi-tab session sync, forced first-login password change, `create-platform-admin` and `seed:demo` CLIs); RBAC & People/Access administration (`members/`, `rbac/`, `useCan`, `RolesOverview`); self-service Profile page, display name, and account avatar uploads; Company Contacts & in-memory multi-tab live Presence service (`contacts/`, `presence.service.ts`); User Activity Insights backend & dashboard (`modules/insights/`); complete COD Billing & Financial Ledger engine (pending COD, driver cash handover reconciliation, merchant ledger, draft/issued invoices, merchant payouts); `react-i18next` setup, localized formatters, and the strict translation parity script (`check-translations.js`).
+- **Implemented:** Core authentication & session engine (Argon2id hashing, rotating HttpOnly refresh cookies with 10-second rotation grace window and reuse revocation, multi-tab session sync, forced first-login password change, `create-platform-admin` and `seed:demo` CLIs); RBAC & People/Access administration (`members/`, `rbac/`, `useCan`, `RolesOverview`); self-service Profile page, display name, and account avatar uploads; Company Contacts & in-memory multi-tab live Presence service (`contacts/`, `presence.service.ts`); User Activity Insights backend & dashboard (`modules/insights/`); complete COD Billing & Financial Ledger engine (pending COD, driver cash handover reconciliation, merchant ledger, draft/issued invoices, merchant payouts); `react-i18next` setup and localized formatters.
 - **Challenges & Solutions:** Preventing race conditions and lost sessions during concurrent browser-tab refreshes and financial updates—solved using a shared client-side refresh lock, a 10-second `previous_token_hash` rotation grace interval on the backend, and strict ACID transactions with decimal-string arithmetic across all COD handovers, ledger entries, invoices, and payouts.
 
 ### `zabu-bak` — Technical Lead / Architect & Developer
-- **Implemented:** Initial full-stack Transcend monorepo scaffold (NestJS + TypeORM + MariaDB + React/Vite/Tailwind/daisyUI + Docker Compose), `PRODUCT.md`, `DESIGN.md`, Git workflow standards, and core domain-logic specifications (`.docs/domain-logic/`); initial tenant & platform dashboard shells; Prettier & local quality gates; architectural reviews and targeted hardening fixes across real-time handshake recovery, public tracking error/cache handling, delivery proof ownership enforcement, COD reference reuse rejection, transactional invoice reads, and cashier handover recovery.
-- **Challenges & Solutions:** Keeping four parallel developers aligned across 25 database tables and strict multi-tenant boundaries without integration breakage—solved by establishing explicit module boundaries, ESLint cross-module import rules, shared verification gates (`npm run verify`), and written domain contracts before each vertical feature landed.
+- **Implemented:** Initial full-stack Transcend monorepo scaffold (NestJS + TypeORM + MariaDB + React/Vite/Tailwind/daisyUI + Docker Compose), `DESIGN.md`, and project documentation (`docs/`); initial tenant & platform dashboard shells; Prettier & local quality gates; architectural reviews and targeted hardening fixes across real-time handshake recovery, public tracking error/cache handling, delivery proof ownership enforcement, COD reference reuse rejection, transactional invoice reads, and cashier handover recovery.
+- **Challenges & Solutions:** Keeping four parallel developers aligned across 27 database tables and strict multi-tenant boundaries without integration breakage—solved by establishing explicit module boundaries, ESLint cross-module import rules, shared verification gates (`npm run verify`), and written domain contracts before each vertical feature landed.
 
 ### `zmin` — Developer
 - **Implemented:** Reusable design-system component library (`Table`, `TableToolbar`, `TablePagination`, `DashboardLayout`, `SidebarContent`, `AnalyticsCard`, `Dialog`, `Toaster`, `ModulePage`); Platform Administration frontend & backend integration (tenant directory, creation, editing, status changes, tenant administrator assignment/revocation, member counts, tenant activity); Secure File Storage module (`backend/src/modules/storage/`) and Proof of Delivery workflow (photo/PDF uploads, signature capture, signed-link previews); full-stack business modules for **Clients**, **Drivers**, **Assets**, **Parcels** (waybills, dispatch runs, delivery recording), and **Public Tracking** (`/track`); Docker HTTPS enforcement and shared validation/form helpers (`Trim` decorator, schemas).
@@ -333,15 +340,11 @@ erDiagram
 
 ### Project Internal Documentation
 
-- [System Technical Architecture](.docs/System-Technical-Architecture.md)
-- [Data Dictionary & Entity-Relationship Reference](.docs/Data-Dictionary-and-Entity-Relationship-Reference.md)
-- [Domain Logic Specifications](.docs/domain-logic/README.md)
-- [File Storage Guide](.docs/File-Storage.md)
-- [Company Contacts & Online Status](.docs/Contacts-and-Online-Status.md)
-- [Company Activity Insights](.docs/Activity-Insights.md)
-- [Public API Reference](.docs/Public-API.md)
+- [User Guide](docs/user-guide.md)
+- [Architecture](docs/architecture.md)
+- [Public API Reference](docs/public-api.md)
 - [Design System Reference](DESIGN.md)
 
 ### AI Usage Disclosure
 
-Various AI tools were used during development **primarily for testing and verification**—including drafting and expanding backend unit/security/database test cases, verifying edge cases (concurrency, tenant isolation, permission matrices, translation parity, and RTL behavior), and auditing project implementation against the `ft_transcendence` specification. All code, tests, and documentation were systematically reviewed, understood, validated, and integrated by the team.
+Various AI tools were used during development **primarily for review and verification**—including checking edge cases (concurrency, tenant isolation, permission matrices, translation parity, and RTL behavior), and auditing project implementation against the `ft_transcendence` specification. All code and documentation were systematically reviewed, understood, validated, and integrated by the team.

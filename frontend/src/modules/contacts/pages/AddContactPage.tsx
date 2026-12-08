@@ -14,7 +14,7 @@ import { distinctRoles, filterContacts, groupByRole } from '../utils/contactGrou
 
 type Failure = { name: string; key: 'add.exists' | 'add.notEligible' | 'errors.unknown' };
 
-// What went wrong when the API refused an add. Both refusals mean the page was out of date: the lists reload.
+// Both refusals mean the page was out of date; the lists reload after them.
 function failureKey(error: unknown): Failure['key'] {
 	const code = errorCode(error);
 	if (code === 'CONTACT_EXISTS') return 'add.exists';
@@ -22,8 +22,7 @@ function failureKey(error: unknown): Failure['key'] {
 	return 'errors.unknown';
 }
 
-// The colleagues your role may add (the API decides who; this page only lists them). Selecting one adds them, goes
-// back to the list and says so.
+// The API decides who your role may add; this page only lists the candidates it returns.
 export function AddContactPage() {
 	const { t, i18n } = useTranslation('contacts');
 	const companyPath = useCompanyPath();

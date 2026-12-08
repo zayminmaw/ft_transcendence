@@ -1,8 +1,8 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-// A refresh token becomes "<familyId>.<secret>". The family id finds the session, so any secret that isn't the
-// current one, however old, shows the token was copied (previous_token_hash only caught the last one). Existing
-// sessions can't be converted: they end, and their users log in again.
+// Refresh tokens become "<familyId>.<secret>": the family id finds the session, so any secret that isn't the current
+// one, however old, shows the token was copied. Existing sessions can't be converted, so up and down both delete them
+// and their users log in again.
 export class UserSessionFamily1792281600000 implements MigrationInterface {
   // MariaDB DDL commits implicitly.
   transaction = false;

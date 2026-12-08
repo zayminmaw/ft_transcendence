@@ -15,9 +15,8 @@ export type Workspace = {
 	id: string;
 	slug: string;
 	name: string;
-	// The person's role in that company, shown next to their name in the sidebar card.
 	role: { code: string; name: string };
-	// What that role allows there (the API's own rule), e.g. "parcels.view": what the interface may offer.
+	// e.g. "parcels.view". Only decides what the interface offers; the API checks every request itself.
 	permissions: string[];
 	assignedPermissions?: string[];
 };
@@ -97,12 +96,11 @@ export function uploadAvatar(file: File) {
 	return apiRequest<{ user: AccountUser }>('auth/me/avatar', { method: 'PUT', body });
 }
 
-// Back to your initials.
 export function removeAvatar() {
 	return apiRequest<{ user: AccountUser }>('auth/me/avatar', { method: 'DELETE' });
 }
 
-// Your own audit activity across sign-ins, security changes and workspaces; does not require X-Organization-Id.
+// Your own activity across all workspaces, so it doesn't need X-Organization-Id.
 export function fetchMyActivity(filters: AuditFilters) {
 	return apiRequest<AuditPage>(`audit-logs/mine?${auditSearch(filters)}`);
 }

@@ -24,9 +24,8 @@ type DemoAsset = Partial<AssetValues> & Pick<AssetValues, 'assetTag' | 'assetNam
 const VEHICLE = (plate: string, vin: string, policy: string, roadTax: string) =>
   ({ licensePlate: plate, vin, insurancePolicyNumber: policy, roadTaxExpiry: roadTax });
 
-// Meridian's fleet matches the assets screens' former sample data: Leen and Hadi each have a van (so dispatch has a
-// vehicle for them), Samir a bag and a scanner; one van needs maintenance with road tax due, one motorcycle is
-// written off.
+// Meridian's fleet: Leen and Hadi each have a van (so dispatch has a vehicle for them), Samir a bag and a scanner; one
+// van needs maintenance with road tax due, one motorcycle is written off.
 export const DEMO_ASSETS: Record<string, DemoAsset[]> = {
   'meridian-courier': [
     {

@@ -5,8 +5,8 @@ import { Avatar } from '@global-components';
 import { setActiveOrganization } from '@hooks/useActiveOrganization';
 import { shownName, useCurrentWorkspace, useMe } from '../hooks';
 
-// The card at the top of the sidebar: the open workspace and who is logged in ("Noor Haddad · Dispatcher").
-// It sits at the top so a long menu never pushes the active scope and identity out of sight (#19).
+// The open workspace and who is logged in ("Noor Haddad · Dispatcher"). It sits at the top of the sidebar so a long
+// menu never pushes it out of sight.
 export function WorkspaceScopeCard({ current, role }: { current: string; role?: string }) {
 	const me = useMe().data;
 	const name = me ? shownName(me.user) : '';
@@ -24,9 +24,8 @@ export function WorkspaceScopeCard({ current, role }: { current: string; role?: 
 	);
 }
 
-// Compact workspace selector at the bottom of the sidebar.
-// Navigation into /app/:companySlug or /platform/* delegates tenant cache isolation (IAM-22) to
-// CompanyBoundary / RequirePlatform, while returning to /app clears activeOrganizationId directly.
+// Opening a company or the platform leaves switching the active company (and dropping its cached data) to
+// CompanyBoundary or RequirePlatform. The picker at /app has no such guard, so "all" clears the company here.
 export function WorkspaceSwitcher() {
 	const { t } = useTranslation('auth');
 	const id = useId();
@@ -98,7 +97,6 @@ export function WorkspaceSwitcher() {
 	);
 }
 
-// Four-tile grid icon representing workspaces; symmetric across LTR and RTL layouts.
 function WorkspaceIcon() {
 	return (
 		<svg

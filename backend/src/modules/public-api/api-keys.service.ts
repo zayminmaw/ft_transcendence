@@ -116,7 +116,8 @@ export class ApiKeysService {
     if (stored.expiresAt && stored.expiresAt.getTime() <= Date.now()) throw new UnauthorizedException(API_KEY_EXPIRED);
     if (!stored.organizationActive) throw new ForbiddenException(ORGANIZATION_INACTIVE);
 
-    // Non-blocking throttled last_used_at update so hot keys don't hammer the database on every request.
+    // last_used_at is written at most once a minute per key, without waiting, so a busy key doesn't write on every
+    // request.
     const now = Date.now();
     const lastTouch = this.lastTouchedAt.get(stored.id) ?? 0;
     if (now - lastTouch >= LAST_USED_TOUCH_INTERVAL_MS) {

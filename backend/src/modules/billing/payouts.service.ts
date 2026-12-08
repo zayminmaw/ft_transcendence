@@ -10,7 +10,6 @@ import { PAYOUT_EXCEEDS_BALANCE, PAYOUT_MERCHANT_NOT_FOUND, PAYOUT_REFERENCE_REU
 import { PayoutsRepository } from './payouts.repository';
 import type { PayoutView } from './types/payout';
 
-// Who is asking: the verified company, and the account, for the ledger and the audit row.
 export interface PayoutActor {
   tenant: TenantContext;
   userId: string;
@@ -24,9 +23,8 @@ const view = (entry: MerchantLedgerEntry, wireReference: string, repeated: boole
   createdAt: entry.createdAt.toISOString(), repeated,
 });
 
-// Finance wires a merchant the money the courier owes it. One transaction checks the amount against the merchant's
-// balance, writes one debit line, and audits it. When the payout clears the whole balance, the merchant's issued
-// invoices are marked paid too. A payout bigger than the balance is refused and nothing is stored.
+// Finance wires a merchant what the courier owes it: one debit line, never more than the balance. When the payout
+// clears the whole balance, the merchant's issued invoices are marked paid too.
 @Injectable()
 export class PayoutsService {
   constructor(
@@ -42,7 +40,7 @@ export class PayoutsService {
       const client = await this.payouts.lockClient(manager, organizationId, body.clientId);
       if (!client) throw new NotFoundException(PAYOUT_MERCHANT_NOT_FOUND);
 
-      // Read after the lock: a request for the same reference that ran first has committed by now.
+      // Read after the merchant lock, so a request with the same reference that got the lock first has committed.
       const existing = await this.payouts.findPayout(manager, organizationId, body.clientId, description);
       if (existing) {
         if (toCents(existing.amount) !== toCents(body.amount)) throw new ConflictException(PAYOUT_REFERENCE_REUSED);

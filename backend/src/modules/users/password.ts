@@ -9,7 +9,6 @@ export const PASSWORD_RULE_MESSAGE =
 
 export type PasswordProblem = 'length' | 'lowercase' | 'uppercase' | 'number' | 'symbol';
 
-// waiyan's rule (2026-10-15): 8-128 characters with a lower-case letter, an upper-case letter, a number and a symbol.
 export function passwordProblems(password: string): PasswordProblem[] {
   const problems: PasswordProblem[] = [];
   if (password.length < PASSWORD_MIN_LENGTH || password.length > PASSWORD_MAX_LENGTH) problems.push('length');

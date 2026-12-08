@@ -6,7 +6,6 @@ import { shownName, useRoleName } from '@modules/auth';
 import { formatNumber } from '@utils/format';
 import type { Contact } from '../api';
 
-// One role's colleagues you can still add: a table from tablet width up, cards on a phone. Select adds the person.
 export function CandidateTable({
 	role,
 	candidates,

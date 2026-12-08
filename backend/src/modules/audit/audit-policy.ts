@@ -2,8 +2,8 @@ import type { AuditAction, AuditCategory, AuditOutcome, AuditSeverity } from './
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// Kept long enough to investigate an incident or answer a dispute, and no longer. Rows inside their window can't be
-// deleted (see the audit_logs triggers); a later purge job removes rows past it.
+// Kept long enough to investigate an incident or answer a dispute. The audit_logs_retention trigger refuses to delete a
+// row before its retain_until; nothing purges rows after it.
 export const RETENTION_DAYS = { security: 365, data: 180, platform: 180, access: 90 } as const;
 
 export function defaultSeverity(action: AuditAction, outcome: AuditOutcome): AuditSeverity {

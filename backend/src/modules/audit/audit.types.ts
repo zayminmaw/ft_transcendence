@@ -36,7 +36,7 @@ export interface AuditEntry {
 	// Entity snapshots, not request bodies: only the resource's allowlisted fields are kept.
 	before?: object | null;
 	after?: object | null;
-	// Extra words for the description, e.g. { installment: 'Final Payment' }. Short scalars only.
+	// Extra words for the description, e.g. { invoicesPaid: 3 }. Short scalars only.
 	params?: Record<string, string | number | boolean | null>;
 	outcome?: AuditOutcome;
 	severity?: AuditSeverity;
@@ -44,7 +44,7 @@ export interface AuditEntry {
 	meta?: RequestMeta;
 }
 
-// What listeners (alerts, notifications) receive once the row is committed.
+// What listeners receive once the row is committed.
 export interface AuditEvent {
 	id: string;
 	occurredAt: string;

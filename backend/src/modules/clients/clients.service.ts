@@ -13,15 +13,14 @@ import type { CreateClientDto, ListClientsQueryDto, UpdateClientDto } from './dt
 import type { Client } from './entities/client.entity';
 import type { ClientChanges, ClientView } from './types/client';
 
-// Who is asking: the verified company and role, and the account, for the audit row.
 export interface ClientsActor {
   tenant: TenantContext;
   userId: string;
   meta: RequestMeta;
 }
 
-// Balances and the rate tier only for clients.view_financials; everything else for anyone with clients.view. Listed
-// field by field, so a new column is never answered by accident.
+// Balances and the rate tier only for clients.view_financials. Listed field by field, so a new column is never returned
+// by accident.
 function publicClient(client: Client, withFinancials: boolean): ClientView {
   const view: ClientView = {
     id: client.id,
@@ -47,17 +46,16 @@ function publicClient(client: Client, withFinancials: boolean): ClientView {
   return { ...view, currentBalance, pendingCodBalance, rateProfileTier };
 }
 
-// The same value however it was typed ("31.87" is saved as 31.87000000), so an unchanged pin isn't a change.
+// Matches the column's 8 decimals ("31.87" becomes "31.87000000"), so re-sending the same pin isn't a change.
 function coordinate(value: string | null | undefined): string | null | undefined {
   return typeof value === 'string' ? Number(value).toFixed(8) : value;
 }
 
-// A malformed id names no client, like an unknown one.
+// A malformed id gets the same 404 as an unknown one.
 function requireId(id: string) {
   if (!ID_PATTERN.test(id)) throw new NotFoundException(CLIENT_NOT_FOUND);
 }
 
-// The saved client of an update, or the refusal it ended in.
 function savedClient(result: Awaited<ReturnType<ClientsRepository['update']>>): Client {
   if (result.status === 'not_found') throw new NotFoundException(CLIENT_NOT_FOUND);
   if (result.status === 'code_taken') throw new ConflictException(CLIENT_CODE_TAKEN);
@@ -70,8 +68,7 @@ function requirePairedCoordinates(latitude: unknown, longitude: unknown) {
   }
 }
 
-// The merchant accounts of the open company. The company always comes from the verified tenant context, never from
-// the request.
+// The company always comes from the verified tenant context, never from the request body.
 @Injectable()
 export class ClientsService {
   constructor(
@@ -159,7 +156,7 @@ export class ClientsService {
     return withFinancials;
   }
 
-  // The audit row for a change, written in the change's transaction. Status changes store only isActive.
+  // Runs inside the change's transaction, so the change and its audit row are saved together or not at all.
   private auditStep(actor: ClientsActor, action: AuditAction): AuditStep {
     return (manager: EntityManager, before: Client | null, after: Client) => this.audit.record(manager, {
       module: 'clients',

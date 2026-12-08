@@ -52,10 +52,9 @@ export const EMPLOYMENT_STATUSES = [
 	'terminated',
 ] as const satisfies readonly EmploymentStatus[];
 
-// The duty statuses a person sets by hand. On pickup and out for delivery come from dispatch once parcels exist.
+// The only duty statuses the API lets a person set by hand.
 export const MANUAL_DISPATCH_STATUSES: DispatchStatus[] = ['available', 'off_duty', 'suspended'];
 
-// The new driver form starts empty, as an active commission-only motorcycle courier on the company fleet.
 export const DRIVER_DEFAULT_VALUES: DriverFormValues = {
 	employeeCode: '',
 	firstName: '',

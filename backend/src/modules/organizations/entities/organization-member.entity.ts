@@ -3,7 +3,6 @@ import { Role } from '../../rbac/entities/role.entity';
 import { User } from '../../users/entities/user.entity';
 import { Organization } from './organization.entity';
 
-// Mirrors `organization_members`: one person's membership and role in one company.
 @Entity('organization_members')
 export class OrganizationMember {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })

@@ -19,7 +19,8 @@ export class InvoicesController {
     return this.invoices.list(request.tenant!, query);
   }
 
-  // Placed before @Get(':invoiceId') so 'export' is matched statically instead of as an invoice id.
+  // Declared before :invoiceId so 'export' isn't matched as an id. Needs only billing.export (the method-level
+  // permission overrides the controller's).
   @Get('export')
   @RequirePermission(INVOICE_EXPORT_PERMISSION)
   @Header('Content-Type', 'text/csv; charset=utf-8')
@@ -28,7 +29,7 @@ export class InvoicesController {
     return this.invoices.exportCsv({ tenant: request.tenant!, userId: request.user!.id, meta: requestMeta(request) }, query);
   }
 
-  // Minimal merchant choices for invoicing, including archived merchants with unbilled deliveries.
+  // Every merchant of the company, inactive ones included, so their past deliveries can still be billed.
   @Get('clients')
   clients(@Query() query: InvoiceClientsQueryDto, @Req() request: AuthenticatedRequest) {
     return this.invoices.clients(request.tenant!, query);
@@ -39,13 +40,12 @@ export class InvoicesController {
     return this.invoices.detail(request.tenant!, invoiceId);
   }
 
-  // 201 with the new draft invoice and its lines. A second identical request finds nothing left to bill and gets 409.
+  // A repeated identical request finds nothing left to bill and gets 409.
   @Post()
   create(@Body() body: CreateInvoiceDto, @Req() request: AuthenticatedRequest) {
     return this.invoices.create({ tenant: request.tenant!, userId: request.user!.id, meta: requestMeta(request) }, body);
   }
 
-  // 200 with the issued invoice. Anything but a draft gets 409.
   @Post(':invoiceId/issue')
   @HttpCode(200)
   issue(@Param('invoiceId') invoiceId: string, @Req() request: AuthenticatedRequest) {

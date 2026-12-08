@@ -87,7 +87,8 @@ function proofLinkExpiresAt(url: string): number | null {
 
 type SavedProof = { url: string; mimeType: string; name: string };
 
-// Remounted for each new signed URL. A failed request pauses renewal until Retry; there is no retry loop.
+// Keyed by the signed URL, so a new link remounts it. The link is renewed 30 s before it expires; a failed renewal
+// waits for Retry instead of looping.
 function Saved({
 	saved,
 	label,
@@ -162,8 +163,7 @@ function Saved({
 	);
 }
 
-// A proof file as it is: a picture (click to see it large) or a PDF in the page. Either a saved file, by its signed
-// link, or a file on this device that is still being sent.
+// Either a saved file, by its signed link, or a file on this device that is still being uploaded.
 export function ProofPreview({
 	label,
 	saved,

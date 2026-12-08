@@ -1,8 +1,7 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
-// Draws with a mouse, finger or stylus. White with a dark line in every theme, so the signature is always readable.
-// "{t('deliver.useSignature')}" hands it over as a PNG file.
+// White with a dark line in every theme, so the signature is always readable.
 export function SignaturePad({
 	onSave,
 	disabled = false,
@@ -54,7 +53,7 @@ export function SignaturePad({
 		setDrawn(false);
 	};
 
-	// On a white background, so the saved picture reads like the pad does.
+	// The canvas itself is transparent (the white is CSS), so the saved copy gets a white background.
 	const save = () => {
 		const element = canvas.current;
 		if (!element) return;

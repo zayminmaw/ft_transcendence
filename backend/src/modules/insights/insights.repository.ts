@@ -55,7 +55,7 @@ export class InsightsRepository {
     );
   }
 
-  // Deletes every row for a day before `day`, in any company. Returns how many it deleted.
+  // Retention cleanup, so not scoped to a company: deletes every company's rows for days before `day`.
   async purgeBefore(day: string): Promise<number> {
     const result = await this.days
       .createQueryBuilder()
@@ -72,7 +72,6 @@ export class InsightsRepository {
   activity(organizationId: string, from: string, to: string): Promise<ActivityCounts> {
     const { days } = utcWindow(from, to);
     return this.days.manager.transaction('REPEATABLE READ', async (manager) => {
-      // The activity rows of this company's current active members inside the range.
       const rows = () => manager
         .createQueryBuilder(CompanyActivityDay, 'd')
         .innerJoin(OrganizationMember, 'm', 'm.organizationId = d.organizationId AND m.userId = d.userId AND m.isActive = true')
@@ -118,12 +117,10 @@ export class InsightsRepository {
   // or a value. A failed or denied attempt is not a change, so those counts want outcome `success`.
   async changes(organizationId: string, from: string, to: string): Promise<ChangeCounts> {
     const { start, end } = utcWindow(from, to);
-    // This company's audit rows inside the range.
     const rows = () => this.days.manager
       .createQueryBuilder(AuditLog, 'a')
       .where('a.organizationId = :organizationId', { organizationId })
       .andWhere('a.occurredAt >= :start AND a.occurredAt < :end', { start, end });
-    // One of the member-management rows that happened, by what the members module recorded.
     const memberRows = (action: string) => rows().andWhere("a.module = 'members' AND a.action = :action AND a.outcome = 'success'", { action });
 
     const [modules, passwordResets, accountsSwitchedOff, roleChanges, deniedAttempts] = await Promise.all([

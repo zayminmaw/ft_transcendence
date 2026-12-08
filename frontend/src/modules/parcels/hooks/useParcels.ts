@@ -30,8 +30,6 @@ function listPath(params: ParcelListParams) {
 	return `parcels?${search}`;
 }
 
-// The parcel queue with its search, queue filter, sort and paging; newest first by default. Changing anything but
-// the page goes back to page 1. The previous page stays on screen while the next one loads.
 export function useParcels() {
 	const [search, setSearchValue] = useState('');
 	const [queue, setQueueValue] = useState<ParcelQueue>('all');
@@ -92,9 +90,7 @@ export function useParcels() {
 	};
 }
 
-// The parcels a dispatcher can (re)assign, oldest first, for the assign page's choice.
-// shortcut: only the 50 oldest. The parcel a link names is loaded on its own (AssignDriverPage), so it is never
-// missed; a search in the picker would lift the cap.
+// Only the 50 oldest. AssignDriverPage loads the parcel its link names separately, so that one is never missing.
 export function useAssignableParcels() {
 	const params: ParcelListParams = {
 		search: '',
@@ -111,7 +107,7 @@ export function useAssignableParcels() {
 	return { assignable: data?.items ?? [], isAssignablePending: isPending };
 }
 
-// One parcel with its history. `enabled: false` loads nothing; isParcelPending is then false.
+// isLoading rather than isPending, so with `enabled: false` isParcelPending is false instead of stuck true.
 export function useParcelDetails(parcelId: string, enabled = true) {
 	const { data, isLoading, refetch } = useQuery({
 		queryKey: tenantQueryKey('parcels', 'details', parcelId),
@@ -124,8 +120,8 @@ export function useParcelDetails(parcelId: string, enabled = true) {
 	return { parcel: data, isParcelPending: isLoading, refreshParcel };
 }
 
-// The drivers on duty, with their vehicle and today's run. Under the parcels key, so an assignment refreshes the
-// run counts. Needs parcels.dispatch: pass `enabled: false` without it, and isDriversPending is then false.
+// Under the parcels key, so an assignment refreshes the run counts. Needs parcels.dispatch: pass `enabled: false`
+// without it, and isDriversPending is then false.
 export function useDispatchDrivers(enabled = true) {
 	const { data, isLoading } = useQuery({
 		queryKey: tenantQueryKey('parcels', 'dispatch-drivers'),
@@ -135,7 +131,6 @@ export function useDispatchDrivers(enabled = true) {
 	return { dispatchDrivers: data ?? [], isDriversPending: isLoading };
 }
 
-// The merchants and zones the new parcel form chooses from.
 export function useParcelFormOptions() {
 	const { data, isPending } = useQuery({
 		queryKey: tenantQueryKey('parcels', 'form-options'),
@@ -144,8 +139,8 @@ export function useParcelFormOptions() {
 	return { options: data, isOptionsPending: isPending };
 }
 
-// A parcel on the public tracking page, by its waybill number: any company's, without signing in, so not under the
-// tenant key. Waybill numbers are upper case, so "trc-…" and "TRC-…" share one answer.
+// Public and across companies, so not under the tenant key. Waybill numbers are upper case, so "trc-…" and "TRC-…"
+// share one cached answer.
 export function useParcelTracking(trackingNumber: string | undefined) {
 	const number = trackingNumber?.trim().toUpperCase() ?? '';
 	const { data, error, isLoading, refetch } = useQuery({

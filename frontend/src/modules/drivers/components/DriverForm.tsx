@@ -23,10 +23,9 @@ import {
 import { toDriverValues } from '../utils/driverFormValues';
 import { driverErrorField, driverErrorKey } from '../utils/errors';
 
-// The driver fields, for onboarding a driver (no `driver`) or editing one (drivers.manage). Saving opens the
-// driver's page. Payroll fields show only with staff.view_payroll. A new driver needs a license, so onboarding asks
-// for every other group; editing shows each only to someone who can see its saved values, so nobody overwrites
-// what they can't see.
+// Payroll fields show only with staff.view_payroll, as the API refuses them otherwise. Onboarding shows the other
+// groups to everyone, since a new driver needs a license; editing shows a group only to someone who can see its saved
+// values, so nobody overwrites what they can't see.
 export function DriverForm({
 	driver,
 	defaultValues,

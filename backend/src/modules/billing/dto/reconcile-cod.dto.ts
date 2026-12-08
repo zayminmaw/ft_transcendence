@@ -4,8 +4,7 @@ import { ID_PATTERN } from '../../../common/ids';
 
 export const MAX_PARCELS_PER_HANDOVER = 200;
 
-// What the cashier sends. The reference is the key that makes a repeated request safe; the cash is an amount with
-// exactly two decimals, like the DECIMAL(12,2) columns.
+// The settlement reference makes a repeated request safe. The cash needs exactly two decimals, as toCents requires.
 export class ReconcileCodDto {
   @Matches(ID_PATTERN, { message: 'driverId must be an id' }) driverId!: string;
 

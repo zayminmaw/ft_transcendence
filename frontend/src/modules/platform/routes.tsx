@@ -11,7 +11,6 @@ import { TenantDetailsPage } from './pages/TenantDetailsPage';
 import { TenantAdministratorsPage } from './pages/TenantAdministratorsPage';
 import { PlatformNotFoundPage } from './pages/PlatformNotFoundPage';
 
-// Layout routes only. Authentication and platform authorization are separate future work.
 export const platformRoutes: RouteObject[] = [
 	{
 		path: 'platform',

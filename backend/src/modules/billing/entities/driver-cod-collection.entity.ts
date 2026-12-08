@@ -1,7 +1,6 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
-// Mirrors `driver_cod_collections`: the cash taken for one parcel, inside one settlement. A parcel has at most one
-// (unique key on parcel_id), so it can never be claimed by two settlement sheets.
+// The cash taken for one parcel in one settlement. parcel_id is unique, so a parcel can't be in two settlements.
 @Entity('driver_cod_collections')
 export class DriverCodCollection {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })

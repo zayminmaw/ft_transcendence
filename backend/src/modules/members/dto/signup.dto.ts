@@ -1,8 +1,7 @@
 import { IsNotEmpty, IsOptional, IsString, Matches, MaxLength, ValidateIf } from 'class-validator';
 import { Trim, TrimOrNull } from '../../../common/decorators/trim.decorator';
 
-// Self-service registration from an admin-created invite link. Username, email and password rules are checked by
-// createAccount so error codes stay consistent across every account creation path.
+// Username, email and password formats are checked by createAccount, so every sign-up path answers with the same codes.
 export class SignupDto {
   @Trim()
   @IsString()

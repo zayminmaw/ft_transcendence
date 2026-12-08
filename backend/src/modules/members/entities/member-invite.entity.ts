@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
-// Mirrors `member_invites`. Single-use invite links scoped to one organization and one assignable role.
+// A single-use invite link for one company and role. Only the SHA-256 of the token is stored.
 @Entity('member_invites')
 export class MemberInvite {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })

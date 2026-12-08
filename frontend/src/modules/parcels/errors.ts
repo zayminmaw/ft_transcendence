@@ -16,8 +16,8 @@ const MESSAGES = {
 
 export const parcelErrorKey = (error: unknown) => errorKey(MESSAGES, error);
 
-// The create form validates only on the server, whose field messages ("recipientPhone must be a phone number")
-// have no code. shortcut: those stay English; validate the form in the browser, as clients do, to translate them.
+// The create form has no browser-side schema, and the server's field messages ("recipientPhone must be a phone
+// number") have no code, so those are shown in English.
 export const parcelFormError = (t: (key: ParseKeys<'parcels'>) => string, error: Error) => {
 	const key = fromErrorCode(MESSAGES, error);
 	return key ? t(key) : error.message;

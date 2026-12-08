@@ -12,8 +12,8 @@ export type ParcelDialogProps = {
 	onClose: () => void;
 };
 
-// A status move: the form's fields become the move the API records (it trims them, and drops empty notes). A refusal
-// (e.g. someone moved the parcel first) shows in the dialog; the parcel refreshes either way.
+// Fields are sent as typed: the API trims them and drops empty notes. A refusal (e.g. someone moved the parcel first)
+// shows in the dialog; the parcel refreshes either way.
 function ParcelActionDialog({
 	parcel,
 	onClose,

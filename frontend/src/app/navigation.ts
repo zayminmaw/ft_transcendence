@@ -1,8 +1,8 @@
 import type { TFunction } from 'i18next';
 import type { NavigationGroup } from '@global-components';
 
-// What each module's sidebar link and pages need in the open company (ERP outline section 5). Hiding a link is not
-// authorization: the API checks every request.
+// What each module's sidebar link and pages need in the open company. Hiding a link is not authorization: the API
+// checks every request.
 export const MODULE_ACCESS = {
 	parcels: { permission: 'parcels.view', label: 'workspace.nav.parcels', allowAssigned: true },
 	clients: { permission: 'clients.view', label: 'workspace.nav.clients' },
@@ -22,9 +22,8 @@ export const MODULE_ACCESS = {
 } as const;
 type Module = keyof typeof MODULE_ACCESS;
 
-// App-level composition of tenant modules. A link your role doesn't allow is hidden (the sidebar leaves it out, and a
-// group left empty disappears) but still names its page in the breadcrumb, e.g. on the "no access" page.
-// home is the company's address, /app/<companySlug>.
+// A link your role doesn't allow is hidden (the sidebar leaves it out, and a group left empty disappears) but still
+// names its page in the breadcrumb, e.g. on the "no access" page. `home` is the company's address, /app/<companySlug>.
 export function getTenantNavigation(
 	t: TFunction,
 	home: string,
@@ -59,7 +58,7 @@ export function getTenantNavigation(
 					label: t('nav', { ns: 'insights' }),
 					hidden: !can('admin.audit_logs'),
 				},
-				// Reached from AccountFooter; hidden from main sidebar groups while naming the breadcrumb.
+				// Opened from AccountFooter: kept out of the sidebar, but still names the page in the breadcrumb.
 				{
 					to: `${home}/profile`,
 					label: t('account.profile', { ns: 'auth' }),

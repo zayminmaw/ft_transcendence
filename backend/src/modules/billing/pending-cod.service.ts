@@ -6,14 +6,14 @@ import { fromCents, toCents } from './money';
 export interface PendingCodChange {
   organizationId: string;
   clientId: string;
-  // The cash recorded as collected, as the DECIMAL column answers it. '0.00' means no cash is involved.
+  // A two-decimal string like the DECIMAL column. '0.00' posts nothing.
   codAmount: string;
   userId: string;
 }
 
-// The cash a merchant's drivers have collected and not yet handed to the cashier. It goes up when a delivery records the
-// cash and comes down when the cashier verifies it (COD handover). The change runs on the caller's manager, so it
-// commits or rolls back with the parcel's own move.
+// A merchant's pending COD is cash drivers have collected but not yet handed to the cashier. It goes up when a delivery
+// is recorded (here) and down at the COD handover (CodService). Runs on the caller's manager, so it commits or rolls
+// back with the delivery.
 @Injectable()
 export class PendingCodService {
   constructor(private readonly ledger: LedgerService) {}
@@ -27,8 +27,8 @@ export class PendingCodService {
     const result = await this.ledger.post(manager, {
       organizationId: change.organizationId, clientId: change.clientId, lines: [], pendingChange: fromCents(cents), createdByUserId: change.userId,
     });
-    // Not expected, a parcel always has its merchant. Throwing rolls the parcel's move back, so the books and the parcel
-    // never disagree.
+    // Should not happen, since a parcel always has its merchant. Throwing rolls the delivery back, so the books and the
+    // parcel never disagree.
     if (result.status !== 'posted') throw new Error(`The COD of this parcel could not be tracked (${result.status}), so its move was rolled back.`);
   }
 }

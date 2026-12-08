@@ -1,8 +1,8 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import { PARCEL_STATUSES, type ParcelStatus } from '../constants';
 
-// Mirrors `parcels`. The client, driver, asset and storage tables belong to other modules, so the repository joins them
-// in SQL rather than through relations.
+// The client, driver, asset and storage tables belong to other modules, so the repository joins them in SQL rather
+// than through TypeORM relations.
 @Entity('parcels')
 export class Parcel {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
@@ -69,7 +69,7 @@ export class Parcel {
   @Column({ name: 'failed_reason_code', type: 'varchar', length: 64, nullable: true })
   failedReasonCode!: string | null;
 
-  // Proof of delivery: files of the storage module, uploaded while the parcel is out for delivery (PROOF_FILES).
+  // Proof of delivery: storage module file ids (see PROOF_FILES).
   @Column({ name: 'signature_file_id', type: 'bigint', unsigned: true, nullable: true })
   signatureFileId!: string | null;
 

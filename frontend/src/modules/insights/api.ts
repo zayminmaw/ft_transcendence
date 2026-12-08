@@ -4,8 +4,8 @@ export const RANGES = [7, 30, 90] as const;
 export type InsightsRange = (typeof RANGES)[number];
 export const DEFAULT_RANGE: InsightsRange = 30;
 
-// What GET /api/activity-insights returns for the open company. Counts only: no names, addresses or changed values.
-// Days are UTC dates written as YYYY-MM-DD, the first is the start of the range and the last is today.
+// Counts only: no names, addresses or changed values. Days are UTC dates written as YYYY-MM-DD; the first is the start
+// of the range and the last is today.
 export type ActivityInsights = {
 	range: InsightsRange;
 	from: string;

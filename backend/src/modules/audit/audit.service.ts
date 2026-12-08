@@ -28,7 +28,7 @@ export class AuditService {
 		return recordAudit(this.auditLogs.manager, entry);
 	}
 
-	// For alerts and notifications: called with each committed row. Returns the unsubscribe function.
+	// The listener is called with each committed row. Returns the unsubscribe function.
 	subscribe(listener: AuditListener): () => void {
 		return auditPublisher.subscribe(listener);
 	}

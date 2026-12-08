@@ -39,8 +39,6 @@ function RefreshIcon() {
 	);
 }
 
-// Platform-wide audit trail for platform administrators. Company business values are withheld by the server; reads
-// are audited, so refreshes happen on demand.
 export function PlatformAuditLogPage() {
 	const { t: tp } = useTranslation('platform');
 	const { t } = useTranslation('audit');

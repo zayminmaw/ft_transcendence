@@ -7,7 +7,6 @@ import { AssetNotFound } from '../components/AssetNotFound';
 import { useAssetDetails } from '../hooks/useAssets';
 import { toAssetFormValues } from '../utils/assetFormValues';
 
-// /assets/:assetId/edit, for assets.create (there is no separate edit permission).
 export function EditAssetPage() {
 	const { assetId = '' } = useParams();
 	const { t } = useTranslation('assets');

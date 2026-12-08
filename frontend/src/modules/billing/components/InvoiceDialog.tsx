@@ -7,8 +7,7 @@ import { useInvoice } from '../hooks/useInvoice';
 import { useIssueInvoice } from '../hooks/useIssueInvoice';
 import { issueErrorKey } from '../utils';
 
-// One invoice with the parcels it bills: the period, the dates, the total and a line per parcel. A draft can be issued
-// from here (billing.create_invoice), which sets its due date and never moves money.
+// Issuing a draft (billing.create_invoice) restarts its issue and due dates from today and never moves money.
 export function InvoiceDialog({
 	invoiceId,
 	open,

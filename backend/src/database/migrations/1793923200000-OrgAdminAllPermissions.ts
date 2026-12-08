@@ -1,8 +1,7 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-// Grants tenant administrators (org_admin) every tenant-scoped operational permission with scope 'all' so a company's
-// administrator can view and manage every module in their own organization. Platform administration remains strictly
-// separate via user_roles ('platform_admin') and cross-tenant isolation is unchanged.
+// Gives org_admin every company permission with scope 'all', so a company admin can use every module of their own
+// company. Platform access still comes only from user_roles.
 const ADDED_PERMISSIONS: readonly string[] = [
   'clients.view',
   'clients.create',

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, CodeBlock, Dialog } from '@global-components';
 import type { CreateApiKeyResponse } from '../api';
 
-// Displays the raw API key once immediately after creation. Never stored in state after close.
+// The only place the raw key is shown; the parent drops it when this closes.
 export function ApiKeyCreatedDialog({
 	created,
 	company,
