@@ -46,27 +46,27 @@ This draft adds a current domain reference without rewriting all older documents
 
 ## Acceptance scenarios
 
-**Evidence labels:** “Existing tests” identifies checked-in tests inspected during review. “Review required” means a missing contract, implementation, or broader verification. No test in this table was executed as part of the documentation change.
+**Status labels:** “Review required” means a missing contract, implementation, or broader verification. “—” means no open item is recorded.
 
-| ID | Given / when | Expected result | Evidence / status |
+| ID | Given / when | Expected result | Status |
 | --- | --- | --- | --- |
-| ACC-01 | Active user authenticates with username/email, or known matching 42 email | Session starts; active workspaces and independent platform access discovered; no account auto-created | Existing [auth](../../backend/test/auth.test.cjs), [42](../../backend/test/forty-two.test.cjs) |
-| ACC-02 | User lacks membership, company is suspended, account/membership inactive, permission missing, or grant assigned-only | Company action refused; platform/account-only access follows its separate policy | Existing [security](../../backend/test/security.test.cjs), [auth database](../../backend/test/db/auth.db.test.cjs) |
-| ACC-03 | New tenant creation hits duplicate account/slug or persistence failure | No partial company/admin/membership/audit commit; no credential disclosure | Existing [platform database](../../backend/test/db/platform.db.test.cjs); forced rollback cases can be broadened |
-| ACC-04 | Two platform admins revoke the final usable administrators concurrently | One incompatible choice fails; active tenant is not left unadministered by the platform path | Existing platform database race test; company-member equivalent is Review required |
-| ACC-05 | Reactivation attempted with no usable admin, then an admin assigned while suspended | First request conflicts; assignment can repair access; later reactivation succeeds | Existing platform database tests |
-| ACC-06 | Admin creates/changes/deactivates a company member | Only this company changes; platform role cannot be assigned; self changes forbidden; existing identity not overwritten | Existing [members](../../backend/test/members.test.cjs), [accounts](../../backend/test/accounts.test.cjs) |
-| ACC-07 | Admin resets account used in another company or with a global role | Neutral refusal without disclosing other companies; own-company-only reset issues temporary credential and revokes refresh sessions | Existing members tests; immediate JWT revocation policy is Review required |
-| ACC-08 | Flagged account changes password while a reset wins a race | Stale old-hash update fails; otherwise new password replaces old, clears flag, and ends other refresh sessions | Existing [password-change](../../backend/test/password-change.test.cjs) |
-| ACC-09 | Refresh response is lost; replaced secret retried within/after allowance | Ten-second allowance works without extending itself; older/late secret revokes family; concurrency safe | Existing auth and database auth tests |
+| ACC-01 | Active user authenticates with username/email, or known matching 42 email | Session starts; active workspaces and independent platform access discovered; no account auto-created | — |
+| ACC-02 | User lacks membership, company is suspended, account/membership inactive, permission missing, or grant assigned-only | Company action refused; platform/account-only access follows its separate policy | — |
+| ACC-03 | New tenant creation hits duplicate account/slug or persistence failure | No partial company/admin/membership/audit commit; no credential disclosure | — |
+| ACC-04 | Two platform admins revoke the final usable administrators concurrently | One incompatible choice fails; active tenant is not left unadministered by the platform path | Review required: company-member equivalent |
+| ACC-05 | Reactivation attempted with no usable admin, then an admin assigned while suspended | First request conflicts; assignment can repair access; later reactivation succeeds | — |
+| ACC-06 | Admin creates/changes/deactivates a company member | Only this company changes; platform role cannot be assigned; self changes forbidden; existing identity not overwritten | — |
+| ACC-07 | Admin resets account used in another company or with a global role | Neutral refusal without disclosing other companies; own-company-only reset issues temporary credential and revokes refresh sessions | Review required: immediate JWT revocation policy |
+| ACC-08 | Flagged account changes password while a reset wins a race | Stale old-hash update fails; otherwise new password replaces old, clears flag, and ends other refresh sessions | — |
+| ACC-09 | Refresh response is lost; replaced secret retried within/after allowance | Ten-second allowance works without extending itself; older/late secret revokes family; concurrency safe | — |
 | ACC-10 | Switch A → B with matching record IDs, unsaved forms, slow queries, pending writes/rollbacks, then logout/login as another account | No old data, callbacks, credentials, roles, drafts, or events appear in the new context | Review required: browser/integration race coverage |
 | ACC-11 | Two assignments/checkouts race, or a parcel references another company's merchant/driver/asset | One valid responsibility outcome; cross-company links refused; history retained | Review required: operational services absent |
 | ACC-12 | Delivery fails, is retried, succeeds, or returns, including duplicate command submission | Approved transitions/counter/POD rules enforced; terminal correction explicit; no duplicate events or money | Review required: DEC-10/11 first |
 | ACC-13 | Reconciliation includes shortage, multiple merchants, mixed methods, duplicate verification, or concurrent ledger posting | Approved allocation/discrepancy rules; one posting per event; correct atomic balances | Review required: billing service absent; DEC-12/13/14 first |
 | ACC-14 | Invoice is issued after fees already posted; payout confirmation retried | Statement does not charge twice; payout posts once and never uses unverified funds | Review required: invoice/payout workflows absent |
-| ACC-15 | Audit transaction commits/rolls back; reader lacks permission or requests another company's row | Correct scoped view; rollback publishes/stores nothing; supported refused reads audited | Existing [audit HTTP](../../backend/test/audit.test.cjs), [audit database](../../backend/test/db/audit.db.test.cjs) |
-| ACC-16 | Tenant and platform read audit details containing personal/business changes | Tenant sees allowed own changes; platform values masked/withheld; platform actor network hidden from tenant | Existing audit tests |
-| ACC-17 | Another company requests a file, signed link altered/expired, or metadata insert fails | Scoped refusal, signature refusal, or compensated upload failure; no claim of immediate signed-link revocation | Existing [storage](../../backend/test/storage.test.cjs), [storage database](../../backend/test/db/storage.db.test.cjs); lifecycle cleanup Review required |
+| ACC-15 | Audit transaction commits/rolls back; reader lacks permission or requests another company's row | Correct scoped view; rollback publishes/stores nothing; supported refused reads audited | — |
+| ACC-16 | Tenant and platform read audit details containing personal/business changes | Tenant sees allowed own changes; platform values masked/withheld; platform actor network hidden from tenant | — |
+| ACC-17 | Another company requests a file, signed link altered/expired, or metadata insert fails | Scoped refusal, signature refusal, or compensated upload failure; no claim of immediate signed-link revocation | Review required: lifecycle cleanup |
 | ACC-18 | Contact role changes, target suspends, one of several tabs closes, relationship removed, or company switches | Exactly Online/Offline/Suspended; existing saved status survives role change; removed access ends subscriptions; no cross-company activity | Review required: contacts/presence not implemented |
 
 ## Suggested completion order

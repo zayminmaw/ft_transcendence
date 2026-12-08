@@ -57,7 +57,7 @@ Do not blindly select one entire lockfile during a conflict. Resolve the applica
 
 ## 5. Local quality gates
 
-Run npm run verify from the root before proposing a merge. It builds/lints both applications and runs the backend HTTP security tests. Add meaningful domain tests as business behavior is introduced.
+Run npm run verify from the root before proposing a merge. It builds and lints both applications.
 
 Lint does not edit source. Formatting follows .editorconfig: tabs displayed as 4 columns, with two-space YAML indentation. .gitkeep only preserves empty scaffold folders and can be removed after adding their first real file.
 
@@ -67,7 +67,7 @@ npm run setup installs a Husky pre-push hook (.husky/pre-push) that runs npm run
 
 ## 6. Review and merge checklist
 
-- Builds, lint, security tests, and relevant domain checks pass.
+- Builds and lint pass.
 - Frontend format:check passes.
 - A teammate reviews the module contract and behavior.
 - Queries and mutations enforce organization scope and permissions.

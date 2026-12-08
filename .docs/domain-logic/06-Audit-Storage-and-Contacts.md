@@ -117,10 +117,9 @@ Everything in this section is **Required**, derived from the existing contacts s
 
 This scaffold is not an implementation of contacts, authorized presence, or secure tenant notifications. Private domain events must not be wired to it until server-side audience authorization and company/session lifecycle rules are implemented. The audit subscriber API is also only an extension point; it is not connected to a notification delivery service.
 
-## Sources and existing checks
+## Sources
 
 - [Audit resources](../../backend/src/modules/audit/audit-resources.ts), [writer](../../backend/src/modules/audit/audit-writer.ts), [publisher](../../backend/src/modules/audit/audit-publisher.ts), [policy](../../backend/src/modules/audit/audit-policy.ts), [controller](../../backend/src/modules/audit/audit.controller.ts), [view](../../backend/src/modules/audit/audit-log.view.ts)
 - [Append-only migration](../../backend/src/database/migrations/1792627200000-AuditTrail.ts), [member audit](../../backend/src/modules/members/members-audit.repository.ts), [auth audit](../../backend/src/modules/auth/auth-audit.repository.ts)
 - [Storage service](../../backend/src/modules/storage/storage.service.ts), [controller](../../backend/src/modules/storage/storage.controller.ts), [upload options](../../backend/src/modules/storage/upload-options.ts), [storage guide](../File-Storage.md)
 - [Contacts requirements](../Contacts-and-Online-Status.md), [notification gateway](../../backend/src/modules/notifications/events.gateway.ts), [frontend socket hook](../../frontend/src/hooks/useWebSocket.ts)
-- Existing checks: [audit HTTP](../../backend/test/audit.test.cjs), [audit values](../../backend/test/audit-values.test.cjs), [audit database](../../backend/test/db/audit.db.test.cjs), [storage](../../backend/test/storage.test.cjs), [storage database](../../backend/test/db/storage.db.test.cjs)

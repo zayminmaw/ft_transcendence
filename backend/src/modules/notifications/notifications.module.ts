@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuditModule } from '../audit';
 import { AuthModule } from '../auth';
 // Imported from its own file, not the contacts index: that index loads ContactsModule, which imports this module, and the
-// cycle would leave this import undefined (test/module-graph.test.cjs catches it).
+// cycle would leave this import undefined.
 import { ContactsStoreModule } from '../contacts/contacts-store.module';
 // Also from its own file, for the same reason.
 import { InsightsStoreModule } from '../insights/insights-store.module';

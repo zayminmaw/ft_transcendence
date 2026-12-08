@@ -121,11 +121,10 @@ npm run dev:backend
 npm run dev:frontend
 ```
 
-**Quality gates & tests:**
+**Quality gates:**
 
 ```sh
-npm run verify                             # Lint + build backend & frontend + backend unit/security tests
-npm run test:db --prefix backend           # Full MariaDB migration & SQL integration test suite
+npm run verify                             # Lint + build backend & frontend
 npm run format:check --prefix frontend     # Prettier formatting check
 node frontend/scripts/check-translations.js --strict  # Verify EN/AR/TH translation parity
 ```
@@ -150,7 +149,7 @@ All four team members contributed as full-stack developers alongside their prima
 - **Work Organization & Task Breakdown:** Work was broken down by vertical domain module (Identity/RBAC, Platform Tenants, Clients, Drivers, Assets, Parcels, Billing/COD, Storage, Real-Time/Audit, i18n/RTL) with agreed DTO contracts, permission codes, and shared module exports (`index.ts`) so team members could work in parallel on short-lived branches (`<type>/<scope>/<description>`) with minimal merge conflicts.
 - **Project Management Tool:** **Notion** was used to maintain the product backlog, sprint plans, domain specifications, and task ownership, alongside **GitHub Pull Requests** for peer code reviews and linear squash/merge integration.
 - **Communication Channels & Meetings:** Day-to-day async coordination and quick technical discussions took place on **Discord**, while regular sprint planning, architecture reviews, and milestone syncs were held over **Google Meet**.
-- **Quality & Review Practices:** Conventional Commits, a Husky `pre-push` hook running `npm run verify` (ESLint, TypeScript/Vite/Nest builds, and security/unit tests), database integration tests (`test:db`), and automated translation parity checks (`check-translations.js`).
+- **Quality & Review Practices:** Conventional Commits, a Husky `pre-push` hook running `npm run verify` (ESLint and TypeScript/Vite/Nest builds) and automated translation parity checks (`check-translations.js`).
 
 ---
 
