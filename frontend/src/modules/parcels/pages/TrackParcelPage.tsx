@@ -24,8 +24,8 @@ export function TrackParcelPage() {
 	const { trackingNumber } = useParams();
 	const navigate = useNavigate();
 	useEffect(() => {
-		document.title = 'Track a parcel — Transcend';
-	}, []);
+		document.title = t('track.pageTitle');
+	}, [t]);
 	const { tracked, trackingError, isTrackingPending, refetchTracking } =
 		useParcelTracking(trackingNumber);
 
