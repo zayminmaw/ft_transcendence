@@ -53,7 +53,6 @@ export function useWaitingCash(driverId: string) {
 // refusal: the parcels may have been taken by another handover in the meantime.
 export function useCashHandover() {
 	const queryClient = useQueryClient();
-	// POST /api/billing/reconcile-cod
 	const handover = useMutation({
 		onMutate: () => ({
 			billingKey: tenantQueryKey('billing'),

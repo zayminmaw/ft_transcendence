@@ -1,6 +1,5 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-// The permission codes and default roles.
 const PERMISSIONS: [code: string, module: string, description: string][] = [
   ['clients.view', 'clients', 'View client profiles and contact directories'],
   ['clients.create', 'clients', 'Add new merchant accounts'],
@@ -34,7 +33,7 @@ const PERMISSIONS: [code: string, module: string, description: string][] = [
   ['admin.audit_logs', 'admin', 'View operational and financial audit logs'],
 ];
 
-// Default roles. platform_admin has no codes; a user_roles row with it means platform access.
+// platform_admin has no permission codes; a user_roles row with it means platform access.
 const ROLES: { code: string; name: string; description: string; scope: 'all' | 'assigned_only'; permissions: string[] }[] = [
   { code: 'platform_admin', name: 'Platform Admin', description: 'Platform tenant management; no automatic access to tenant records', scope: 'all', permissions: [] },
   { code: 'org_admin', name: 'Tenant Admin', description: 'Manages its own organization; no platform authority', scope: 'all',

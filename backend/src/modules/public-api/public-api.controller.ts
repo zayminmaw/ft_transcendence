@@ -12,8 +12,8 @@ import { buildOpenApiSpec } from './openapi.spec';
 import { PublicApiRateLimitGuard } from './public-api-rate-limit.guard';
 import { RequireApiScope } from './require-api-scope.decorator';
 
-// Synthetic tenant context with roleId '0' ensures domain services never leak privileged
-// HR/payroll/financial fields (baseSalary, nationalId, IBAN, merchant balances) via the Public API.
+// Role id '0' matches no role, so every permission check in the domain services fails and permission-gated fields
+// (driver personal and payroll data, merchant financials) are left out of Public API answers.
 function apiTenant(request: AuthenticatedRequest): TenantContext {
   return { organizationId: request.apiKey!.organizationId, roleId: '0' };
 }
@@ -26,8 +26,8 @@ function apiActor(request: AuthenticatedRequest) {
   };
 }
 
-// Public API v1 (/api/v1/*): secured by organization-scoped API keys and per-key rate limiting.
-// Discovery (/api/v1) and OpenAPI 3.1 specification (/api/v1/openapi.json) are publicly readable and IP rate-limited.
+// @Public() skips JwtAuthGuard and RolesGuard; ApiKeyGuard authenticates instead. Discovery (/api/v1) and the
+// OpenAPI spec are open to anyone and rate-limited per IP.
 @Controller('v1')
 @Public()
 export class PublicApiController {
@@ -56,8 +56,6 @@ export class PublicApiController {
   openApiSpec() {
     return buildOpenApiSpec();
   }
-
-  // --- Parcels ---
 
   @Get('parcels')
   @UseGuards(ApiKeyGuard)
@@ -96,8 +94,6 @@ export class PublicApiController {
     return this.parcels.cancelScheduled(apiActor(request), id);
   }
 
-  // --- Clients (Merchants) ---
-
   @Get('clients')
   @UseGuards(ApiKeyGuard)
   @RequireApiScope('clients:read')
@@ -135,16 +131,12 @@ export class PublicApiController {
     return this.clients.update(apiActor(request), id, body);
   }
 
-  // --- Drivers (operational view only; payroll/compliance/personal IDs excluded) ---
-
   @Get('drivers')
   @UseGuards(ApiKeyGuard)
   @RequireApiScope('drivers:read')
   listDrivers(@Query() query: ListDriversQueryDto, @Req() request: AuthenticatedRequest) {
     return this.drivers.list(apiTenant(request), query);
   }
-
-  // --- Fleet Assets ---
 
   @Get('assets')
   @UseGuards(ApiKeyGuard)

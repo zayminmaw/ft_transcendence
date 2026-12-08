@@ -19,7 +19,6 @@ const schema = z.object({
 });
 type Values = z.infer<typeof schema>;
 
-// Your display name on the profile page. Saving puts the new name in the cached /me, so the card follows at once.
 export function DisplayNameForm({
 	current,
 	labelledBy,

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-// One labelled value in a details list (inside a <dl>), with an optional smaller note under it.
+// Renders <dt>/<dd> elements, so it goes inside a <dl>.
 export function DetailItem({
 	label,
 	children,

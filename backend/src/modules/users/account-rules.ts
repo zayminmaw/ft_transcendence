@@ -1,4 +1,4 @@
-// The shape of a username and login email, shared by every place that creates an account.
+// Formats and messages the DTOs share. createAccount (accounts.ts) applies its own, stricter ASCII-only email check.
 export const USERNAME_PATTERN = /^[A-Za-z0-9._-]{3,64}$/;
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const EMAIL_MAX_LENGTH = 191;

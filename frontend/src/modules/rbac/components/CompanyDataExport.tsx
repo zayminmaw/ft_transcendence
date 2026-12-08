@@ -20,8 +20,6 @@ const INCLUDED_DATASETS = [
 	'invoices',
 ] as const;
 
-// Tenant Admin only: exports the currently open company's records as JSON or RFC-4180 CSV.
-// Authentication uses the bearer token + X-Organization-Id header via apiDownload (never URL tokens).
 export function CompanyDataExport({ slug }: { slug?: string }) {
 	const { t } = useTranslation('rbac');
 	const can = useCan();

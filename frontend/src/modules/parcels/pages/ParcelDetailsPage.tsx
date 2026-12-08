@@ -27,8 +27,7 @@ const WaybillCodes = lazy(() =>
 const primaryAction = 'btn btn-primary md:px-8';
 const secondaryAction = 'btn border-0 bg-base-200';
 
-// The status move each status offers through a dialog (parcels.update_status). Links to other pages sit next to it
-// in the header.
+// The status move each status offers through a dialog (parcels.update_status).
 const dialogActions: Partial<
 	Record<
 		ParcelStatus,
@@ -57,7 +56,6 @@ const dialogActions: Partial<
 	},
 };
 
-// What a step records besides its status: where in the hub, who it went out with, why it failed, and the notes.
 function eventDetails(t: TFunction<'parcels'>, event: ParcelEvent) {
 	const parts: string[] = [];
 	if (event.hubLocation) parts.push(event.hubLocation);

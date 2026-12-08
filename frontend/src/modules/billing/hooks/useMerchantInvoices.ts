@@ -6,9 +6,8 @@ import { tenantQueryKey } from '@utils/query-keys';
 import { apiRequest } from '@services/api-client';
 import type { InvoicePage } from '../api';
 
-// One merchant's invoices, newest first. The previous page stays on screen while the next one loads, and a new page
-// size goes back to page 1. It sits under 'clients', so a payout that refreshes the client answers (and marks invoices
-// paid) refreshes the list too.
+// Under 'clients', so a payout (which can mark invoices paid) refreshes the list too. The previous page stays on
+// screen while the next loads, but never another merchant's.
 export function useMerchantInvoices(clientId: string) {
 	const { t } = useTranslation('billing');
 	const [page, setPage] = useState(1);

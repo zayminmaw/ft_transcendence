@@ -5,9 +5,8 @@ import { useCreateInvoice } from '../hooks/useCreateInvoice';
 import { useInvoiceClients } from '../hooks/useInvoices';
 import { INVOICE_NOTES_MAX, invoiceErrorKey } from '../utils';
 
-// Finance bills a merchant for the delivery fees of the parcels delivered between two days (billing.create_invoice).
-// When opened from a merchant page, `client` is fixed; when opened from the company-wide invoices page, a merchant
-// selector is shown. The days start empty so the period is always chosen. The page mounts it fresh each time it opens.
+// Bills a merchant's delivery fees for the parcels delivered between two days. Without `client`, a merchant picker is
+// shown. The parent mounts it fresh on each open, so the days always start empty.
 export function GenerateInvoiceDialog({
 	client,
 	open,

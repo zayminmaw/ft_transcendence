@@ -74,8 +74,7 @@ const PLATFORM_ACTIONS: Record<string, [string, AuditAction]> = {
   'tenant.administrator.revoke': ['tenant_administrator', 'revoke'],
 };
 
-// Written in the same transaction as the change, so a change is never saved without its audit row. Contact details
-// are masked and the address is never stored (see AUDIT_RESOURCES).
+// Written in the same transaction as the change, so a change is never saved without its audit row.
 export async function auditPlatformChange(
   manager: EntityManager, actor: PlatformActor, organizationId: string, action: keyof typeof PLATFORM_ACTIONS,
   oldValues: object | undefined, newValues: object,

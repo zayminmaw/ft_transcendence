@@ -11,7 +11,6 @@ export type CodeBlockProps = {
 	maxHeightClassName?: string;
 };
 
-// Reusable Graphite code panel matching DESIGN.md (#27272a, 16px radius, LTR monospace).
 export function CodeBlock({
 	code,
 	label,

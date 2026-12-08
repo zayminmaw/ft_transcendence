@@ -27,7 +27,7 @@ const ACTIONS: Record<MemberAuditAction, AuditAction> = {
   password_reset: 'password_reset',
 };
 
-// Who did what to whose account in which company, written to the shared audit trail. Never a password.
+// Never records a password, not even for password_reset.
 @Injectable()
 export class MembersAuditRepository {
   constructor(private readonly audit: AuditService) {}

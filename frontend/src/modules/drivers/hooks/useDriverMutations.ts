@@ -3,20 +3,17 @@ import { tenantQueryKey } from '@utils/query-keys';
 import { apiRequest } from '@services/api-client';
 import { driverPath, type DispatchStatus, type Driver, type DriverValues } from '../api';
 
-// Onboarding and editing drivers, changing their duty status, and linking their login account. Each change
-// refreshes every driver answer, so the list and the details never show stale data.
+// Every change invalidates all driver queries, so the list, the details and the choices all refresh.
 export function useDriverMutations() {
 	const queryClient = useQueryClient();
 	const refreshDrivers = () =>
 		queryClient.invalidateQueries({ queryKey: tenantQueryKey('drivers') });
 
-	// POST /api/drivers
 	const create = useMutation({
 		mutationFn: (values: DriverValues) =>
 			apiRequest<Driver>('drivers', { method: 'POST', body: JSON.stringify(values) }),
 		onSuccess: refreshDrivers,
 	});
-	// PATCH /api/drivers/:id
 	const update = useMutation({
 		mutationFn: ({ driverId, values }: { driverId: string; values: DriverValues }) =>
 			apiRequest<Driver>(driverPath(driverId), {
@@ -25,7 +22,6 @@ export function useDriverMutations() {
 			}),
 		onSuccess: refreshDrivers,
 	});
-	// PATCH /api/drivers/:id/duty-status
 	const setDispatchStatus = useMutation({
 		mutationFn: ({ driverId, status }: { driverId: string; status: DispatchStatus }) =>
 			apiRequest<Driver>(driverPath(driverId, '/duty-status'), {
@@ -34,7 +30,6 @@ export function useDriverMutations() {
 			}),
 		onSettled: refreshDrivers,
 	});
-	// PUT /api/drivers/:id/account
 	const linkAccount = useMutation({
 		mutationFn: ({ driverId, userId }: { driverId: string; userId: string | null }) =>
 			apiRequest<Driver>(driverPath(driverId, '/account'), {

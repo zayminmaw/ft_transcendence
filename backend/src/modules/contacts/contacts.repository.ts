@@ -59,7 +59,6 @@ const isDuplicate = (error: unknown): boolean => {
 export class ContactsRepository {
   constructor(@InjectRepository(Contact) private readonly contacts: Repository<Contact>) {}
 
-  // The owner's saved contacts in this company, by role name then username.
   async list(organizationId: string, ownerUserId: string): Promise<ContactRow[]> {
     const query = this.contacts
       .createQueryBuilder('c')

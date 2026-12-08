@@ -1,5 +1,4 @@
-// Who may pay a merchant out of its balance. This is a balance change by finance, so it uses the existing balance
-// adjustment permission rather than a new one.
+// A payout is a balance change by finance, so it reuses the balance adjustment permission.
 export const PAYOUT_PERMISSION = 'billing.adjust_balance';
 
 export const PAYOUT_MERCHANT_NOT_FOUND = { message: "That merchant isn't in this company.", code: 'PAYOUT_MERCHANT_NOT_FOUND' };

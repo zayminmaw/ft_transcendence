@@ -12,8 +12,7 @@ import type {
 	UpdateTenantValues,
 } from '../api';
 
-// Creating, editing, suspending and reactivating tenants, and assigning and revoking their administrators. Each
-// change refreshes every tenant answer, so the list and the details never show stale data.
+// Each change invalidates tenantsQueryKey, so the list and the details never show stale data.
 export function useTenantMutations() {
 	const queryClient = useQueryClient();
 	const refreshTenants = () => queryClient.invalidateQueries({ queryKey: tenantsQueryKey() });

@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
-// Mirrors `permissions`: the 30 codes from the docs' section 5, seeded by the AuthReferenceData migration.
+// Reference data: the codes are inserted by migrations (AuthReferenceData, ContactsPermission), not by the app.
 @Entity('permissions')
 export class Permission {
   @PrimaryGeneratedColumn({ type: 'int', unsigned: true })

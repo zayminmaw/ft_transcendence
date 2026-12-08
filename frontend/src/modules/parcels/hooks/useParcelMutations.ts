@@ -10,10 +10,8 @@ import {
 	type StatusMove,
 } from '../api';
 
-// Creating waybills, moving them through pickup, hub and failure, sending them out with a driver, and confirming
-// their delivery. Each change refreshes every parcel answer, also after a refusal: the parcel may have moved on in the
-// meantime. Nobody waits for that refresh (the page usually moves on), and it joins the one the change's live update
-// may have started already.
+// Moves, assignments and deliveries refresh every parcel query even after a refusal, since the parcel may have moved
+// on in the meantime. The refresh isn't awaited, and cancelRefetch: false joins one a live update already started.
 export function useParcelMutations() {
 	const queryClient = useQueryClient();
 	const refreshParcels = () => {
@@ -29,13 +27,11 @@ export function useParcelMutations() {
 			(details) => details && { ...details, ...parcel },
 		);
 
-	// POST /api/parcels
 	const create = useMutation({
 		mutationFn: (values: NewParcelValues) =>
 			apiRequest<Parcel>('parcels', { method: 'POST', body: JSON.stringify(values) }),
 		onSuccess: refreshParcels,
 	});
-	// POST /api/parcels/:id/status
 	const move = useMutation({
 		mutationFn: ({ parcelId, move }: { parcelId: string; move: StatusMove }) =>
 			apiRequest<Parcel>(parcelPath(parcelId, '/status'), {
@@ -45,7 +41,6 @@ export function useParcelMutations() {
 		onSuccess: showSaved,
 		onSettled: refreshParcels,
 	});
-	// POST /api/parcels/:id/assignment
 	const assign = useMutation({
 		mutationFn: ({
 			parcelId,
@@ -64,7 +59,6 @@ export function useParcelMutations() {
 		onSettled: refreshParcels,
 	});
 
-	// POST /api/parcels/:id/delivery
 	const deliver = useMutation({
 		mutationFn: ({ parcelId, values }: { parcelId: string; values: DeliveryValues }) =>
 			apiRequest<Parcel>(parcelPath(parcelId, '/delivery'), {

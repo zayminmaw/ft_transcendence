@@ -1,8 +1,8 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 import { PARCEL_STATUSES, type ParcelStatus } from '../constants';
 
-// Mirrors `parcel_events`: one row per step of a parcel's history, never changed afterwards. An assignment keeps the
-// driver, vehicle and run it went out with; a failed attempt keeps its reason code.
+// One row per step of a parcel's history, never updated afterwards. Assignment, failed attempt and delivery rows keep
+// the driver, vehicle and run of that moment, since the parcel's own columns change later.
 @Entity('parcel_events')
 export class ParcelEvent {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })

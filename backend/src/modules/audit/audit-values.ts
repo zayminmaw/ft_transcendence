@@ -30,7 +30,6 @@ function store(rule: FieldRule | FieldRules, value: unknown): unknown {
 	return redact(normalize(value));
 }
 
-// Only the allowlisted fields.
 function pick(rules: FieldRules, source: Record<string, unknown>): Record<string, unknown> {
 	const result: Record<string, unknown> = {};
 	for (const [field, rule] of Object.entries(rules)) {

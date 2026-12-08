@@ -106,8 +106,7 @@ function toInviteRecord(row: InviteRow): InviteRecord {
   };
 }
 
-// Single-use member invitations scoped to one organization. Accepting an invite locks its row with FOR UPDATE so two
-// concurrent sign-ups with the same link can never both succeed.
+// Accepting an invite locks its row (FOR UPDATE), so two sign-ups with the same link can't both succeed.
 @Injectable()
 export class InvitesRepository {
   constructor(private readonly database: DataSource) {}
@@ -198,8 +197,6 @@ export class InvitesRepository {
     };
   }
 
-  // Consumes a valid invite, creates the user (with mustChangePassword = false) and active company membership, and
-  // writes the audit entry inside one transaction.
   async acceptInvite(input: AcceptInviteInput, auditStep: InviteAuditStep): Promise<AcceptInviteResult> {
     return this.database.transaction('READ COMMITTED', async (manager) => {
       const rows = await manager.query<LockedInviteRow[]>(

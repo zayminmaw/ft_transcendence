@@ -36,8 +36,7 @@ export type DashboardPermissions = {
 	canManageContacts: boolean;
 };
 
-// Permission flags for the active workspace. Every query below passes its exact flag to `enabled`, so roles never
-// fire unauthorized API requests and only fetch the widgets their permissions grant.
+// Each query in useDashboardData is enabled only by its own flag, so a role never requests data it can't read.
 export function useDashboardPermissions(): DashboardPermissions {
 	const can = useCan();
 	return {
@@ -62,8 +61,8 @@ export function useDashboardPermissions(): DashboardPermissions {
 	};
 }
 
-// Each query sits under its module's tenantQueryKey so WebSocket live updates (useLiveUpdates) and presence patches
-// (applyPresence on tenantQueryKey('contacts', 'list')) keep dashboard widgets fresh automatically.
+// Keys match the modules' own queries for the same endpoints, so the cache is shared with those pages, live updates
+// (useLiveUpdates) refresh the widgets, and presence events patch the contacts list.
 export function useDashboardData(perms: DashboardPermissions) {
 	const parcels = useQuery({
 		queryKey: tenantQueryKey('parcels', 'dashboard'),

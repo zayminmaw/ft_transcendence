@@ -14,8 +14,6 @@ import {
 	type AssetStatusFilter,
 } from '../api';
 
-// The asset list with its search, status filter, sort and paging; by asset tag by default. Changing anything but
-// the page goes back to page 1. The previous page stays on screen while the next one loads.
 export function useAssets() {
 	const { t } = useTranslation('assets');
 	const [search, setSearchValue] = useState('');
@@ -82,7 +80,6 @@ export function useAssets() {
 	};
 }
 
-// One asset with its history, for the details and edit pages.
 export function useAssetDetails(assetId: string) {
 	const { data, isPending, error } = useQuery({
 		queryKey: tenantQueryKey('assets', 'details', assetId),

@@ -15,17 +15,16 @@ const LINK_STEP_SECONDS = 5 * 60;
 const LINK_STEPS = 3;
 // The folder for files of an account rather than a company. Company folders are numeric ids, so it can't clash.
 const ACCOUNT_FOLDER = 'accounts';
-// The code lets the frontend show this in the person's language.
 const FILE_TYPE_MISMATCH = { message: 'The file is not the type it says it is.', code: 'FILE_TYPE_MISMATCH' };
 
-// Keeps files on disk, one folder per company, and knows nothing about who may upload or read: the module that owns
-// the record (e.g. parcels) checks its own permissions, then saves files or hands out signed links to them. Files of
-// an account (a profile picture) belong to no company: the *AccountFile methods, which never reach a company's file.
+// Knows nothing about who may upload or read: the module that owns the record (e.g. parcels) checks its own permissions
+// first. Account files (a profile picture) belong to no company and are only reached through saveAccountFile,
+// accountFileUrl and deleteAccountFile.
 @Injectable()
 export class StorageService {
   private readonly logger = new Logger(StorageService.name);
   private readonly root: string;
-  // Derived from JWT_SECRET, so a link signature can never be mistaken for (or turned into) a token.
+  // Derived from JWT_SECRET under its own label, so links and tokens are never signed with the same key.
   private readonly signingKey: Buffer;
 
   constructor(private readonly files: StorageRepository, config: ConfigService<Environment, true>) {
@@ -37,7 +36,6 @@ export class StorageService {
     return this.store(organizationId, uploadedByUserId, file);
   }
 
-  // A file of the account itself, in no company (e.g. a profile picture).
   saveAccountFile(userId: string, file: UploadedFileInput): Promise<FileView> {
     return this.store(null, userId, file);
   }
@@ -46,18 +44,17 @@ export class StorageService {
     return this.view(await this.require(organizationId, id));
   }
 
-  // Ready to return from a controller: streams the bytes with their type and name.
   async download(organizationId: string, id: string): Promise<StreamableFile> {
     return this.stream(await this.require(organizationId, id));
   }
 
-  // A link anyone holding it can open for 10 to 15 minutes, e.g. for <img src>. Only hand it to someone who may
-  // read the file: the link itself is the permission. The company check happens here, before signing.
+  // Anyone holding the link can open the file for 10 to 15 minutes (e.g. <img src>): the link itself is the permission,
+  // so only hand it to someone who may read the file. The company check happens here, before signing.
   async signedUrl(organizationId: string, id: string): Promise<string> {
     return this.link(await this.require(organizationId, id));
   }
 
-  // The file's details and a signed link at once, from one lookup: what a record shows for each of its files.
+  // The file's details and a signed link from one lookup.
   async linked(organizationId: string, id: string): Promise<FileView & { url: string }> {
     const record = await this.require(organizationId, id);
     return { ...this.view(record), url: this.link(record) };
@@ -153,8 +150,8 @@ export class StorageService {
     }
     let readStream;
     try {
-      // Manage handle.close() explicitly so the descriptor is always released once the stream finishes or is destroyed,
-      // preventing Node from falling back to closing the FileHandle on garbage collection (DEP0137).
+      // The handle is closed by hand below once the stream ends or is destroyed, so Node never has to close it on
+      // garbage collection (DEP0137).
       readStream = handle.createReadStream({ autoClose: false, emitClose: true });
     } catch (error) {
       await handle.close().catch(() => undefined);

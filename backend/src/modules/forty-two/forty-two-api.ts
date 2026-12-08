@@ -11,8 +11,8 @@ export interface FortyTwoCredentials {
   redirectUri: string;
 }
 
-// The two calls to the 42 API. Any refusal, timeout or unexpected answer throws; the caller treats them all alike.
-// Tokens never leave this class and are never logged.
+// Any refusal, timeout or unexpected answer throws; the caller treats them all alike. Tokens never leave this class
+// and are never logged.
 @Injectable()
 export class FortyTwoApi {
   async exchangeCode(code: string, credentials: FortyTwoCredentials): Promise<string> {

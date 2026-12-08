@@ -3,7 +3,6 @@ export type SelectFilterOption = {
 	label: string;
 };
 
-// Compact labelled dropdown for list filters; stays on one line however many options there are.
 export function SelectFilter({
 	label,
 	options,

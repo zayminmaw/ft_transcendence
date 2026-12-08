@@ -3,8 +3,8 @@ import { Public } from '../../common/decorators/public.decorator';
 import { ParcelsService } from './parcels.service';
 import { TrackingThrottlerGuard } from './tracking.throttler';
 
-// GET /tracking/:trackingNumber, for the public tracking page: no account and no company, only the number on the
-// waybill. It answers the status and its times (ParcelTracking), never who the parcel is for.
+// Public: no account or company header, only the number on the waybill. It answers the status and its times
+// (ParcelTracking), never who the parcel is for.
 @Controller('tracking')
 @Public()
 @UseGuards(TrackingThrottlerGuard)

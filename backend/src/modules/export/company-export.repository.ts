@@ -21,7 +21,7 @@ const toIsoOrNull = (value: unknown): string | null =>
 const toStringOrNull = (value: unknown): string | null =>
   value === null || value === undefined ? null : String(value);
 
-// mysql2 returns DATE columns as UTC-midnight Date objects under the configured timezone Z.
+// With the connection's timezone 'Z', mysql2 returns DATE columns as UTC-midnight Dates, so the ISO date is the day.
 const toDay = (value: unknown): string =>
   value instanceof Date ? value.toISOString().slice(0, 10) : String(value).slice(0, 10);
 const toDayOrNull = (value: unknown): string | null =>
@@ -29,9 +29,7 @@ const toDayOrNull = (value: unknown): string | null =>
 
 const toBool = (value: unknown): boolean => Boolean(Number(value));
 
-// Strictly tenant-scoped read queries for company-wide data export. Every single query filters by organizationId and
-// uses an explicit allowlisted SELECT list so password hashes, refresh token hashes, invite token hashes, and
-// unrelated tenant rows are never read.
+// Every query filters by the company and lists its columns explicitly, so password and token hashes are never read.
 @Injectable()
 export class CompanyExportRepository {
   constructor(private readonly database: DataSource) {}

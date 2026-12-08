@@ -4,8 +4,7 @@ import { ID_PATTERN } from '../../../common/ids';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-// What finance sends: the merchant and the days to bill. Days are 'YYYY-MM-DD' and must be real calendar days, and the
-// last day is included.
+// DAY checks the shape and IsISO8601 strict checks it is a real calendar day. The last day of the period is included.
 export class CreateInvoiceDto {
   @Matches(ID_PATTERN, { message: 'clientId must be an id' }) clientId!: string;
 

@@ -1,5 +1,3 @@
-// /api/clients: the merchant accounts of the open company (X-Organization-Id). Refusals carry a code, e.g.
-// CLIENT_CODE_TAKEN or CLIENT_NOT_FOUND.
 export type ClientStatusFilter = 'active' | 'archived' | 'all';
 
 export type ClientSortKey = 'businessName' | 'clientCode' | 'createdAt';

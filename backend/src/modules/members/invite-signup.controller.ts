@@ -7,14 +7,13 @@ import { SignupDto } from './dto/signup.dto';
 import { InvitePreviewDto } from './dto/invite-preview.dto';
 import { InvitesService } from './invites.service';
 
-// Public self-service registration endpoints backed by single-use admin invite links.
 @Public()
 @Controller('auth')
 @UseGuards(AuthThrottlerGuard)
 export class InviteSignupController {
   constructor(private readonly invites: InvitesService) {}
 
-  // Bearer tokens belong in the body, never request URLs that proxies and browsers retain in logs.
+  // POST with the token in the body, not the URL, so it never lands in proxy or browser logs.
   @Post('invites/preview')
   @HttpCode(200)
   @SkipThrottle({ login: true, refresh: true, password: true })

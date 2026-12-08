@@ -19,8 +19,6 @@ import { PeopleAccessTabs } from '../components/PeopleAccessTabs';
 import { RolesOverview } from '../components/RolesOverview';
 import { useInvites, useMembers } from '../hooks';
 
-// People & access: the company's members for anyone with admin.manage_users (the API refuses everyone else). The
-// "invites" tab manages single-use sign-up links; "roles" (admin.manage_roles) shows what each role allows.
 export function PeopleAccessPage({
 	tab = 'members',
 }: {

@@ -11,8 +11,7 @@ const actor = (request: AuthenticatedRequest): ApiKeysActor => ({
   meta: requestMeta(request),
 });
 
-// Tenant Admin management of Public API keys for the open organization.
-// Strictly gated by admin.manage_users (org_admin only). Raw keys are returned once at creation.
+// Only org_admin holds admin.manage_users. The raw key is returned once, at creation; only its hash is stored.
 @Controller('api-keys')
 @RequirePermission('admin.manage_users')
 export class ApiKeysController {

@@ -8,7 +8,6 @@ export interface Workspace {
   id: string;
   slug: string;
   name: string;
-  // The person's role in this company, shown next to their name in the sidebar.
   role: { code: string; name: string };
 }
 
@@ -25,7 +24,7 @@ export class OrganizationMembersRepository {
     return membership ? { organizationId, roleId: String(membership.roleId) } : undefined;
   }
 
-  // The workspace picker and the sidebar: active memberships in active companies only, each with the person's role.
+  // Only active memberships in active companies.
   async findActiveWorkspaces(userId: string): Promise<Workspace[]> {
     const memberships = await this.members.find({
       where: { userId, isActive: true, organization: { isActive: true } },

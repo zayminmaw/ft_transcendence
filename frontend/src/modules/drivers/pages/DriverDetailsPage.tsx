@@ -11,8 +11,6 @@ import { DutyStatusDialog } from '../components/DutyStatusDialog';
 import { LinkAccountDialog } from '../components/LinkAccountDialog';
 import { useDriverDetails } from '../hooks/useDrivers';
 
-// /drivers/:driverId: one courier's profile, vehicle and duty status. Personal data needs drivers.manage,
-// compliance drivers.view_compliance, earnings drivers.view_earnings and payroll staff.view_payroll.
 export function DriverDetailsPage() {
 	const { driverId = '' } = useParams();
 	const { t, i18n } = useTranslation('drivers');

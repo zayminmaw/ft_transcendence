@@ -5,8 +5,8 @@ import { ChangePasswordForm } from '../components/ChangePasswordForm';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { useLogout, useMe } from '../hooks';
 
-// /change-password: an account whose password an admin gave or reset chooses its own before anything else. Without
-// the flag there is nothing to do here yet (changing your password any time comes with the profile page).
+// An account whose password an admin gave or reset must choose its own here first. Without that flag it goes to /app;
+// the profile page changes the password any other time.
 export function ChangePasswordPage() {
 	const { t } = useTranslation('auth');
 	const me = useMe();

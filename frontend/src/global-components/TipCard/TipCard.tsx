@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 
-// Graphite aside card explaining the rule behind the current page's action.
 export function TipCard({
 	title,
 	description,

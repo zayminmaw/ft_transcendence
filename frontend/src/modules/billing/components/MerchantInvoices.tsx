@@ -8,9 +8,8 @@ import { GenerateInvoiceDialog } from './GenerateInvoiceDialog';
 import { InvoiceDialog } from './InvoiceDialog';
 import { InvoiceStatusBadge } from './InvoiceStatusBadge';
 
-// A merchant's invoices on its details page (billing.create_invoice): newest first, each opening its parcel lines, and
-// a button to bill a new period. An invoice lists delivery fees only, and fees are already taken from the balance at
-// the COD handover, so an invoice is a statement and never moves money.
+// An invoice lists delivery fees only, and those were already debited from the balance at the COD handover, so an
+// invoice is a statement and never moves money.
 export function MerchantInvoices({
 	clientId,
 	businessName,

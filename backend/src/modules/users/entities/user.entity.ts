@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
-// Mirrors the `users` table from the baseline migration; migrations stay the source of truth for the schema.
+// The migrations are the source of truth for the schema (synchronize is off).
 @Entity('users')
 export class User {
   // BIGINT ids stay strings in application code.

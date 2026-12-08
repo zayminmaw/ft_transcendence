@@ -12,9 +12,9 @@ import { DRIVER_SORTS, DRIVER_STATUS_FILTERS, MANUAL_DISPATCH_STATUSES } from '.
 import { DRIVER_CATEGORIES, FLEET_ARRANGEMENTS } from '../entities/delivery-driver.entity';
 import { COMPENSATION_TYPES, EMPLOYMENT_CLASSIFICATIONS, EMPLOYMENT_STATUSES } from '../entities/employee.entity';
 
-// The same rules as the driver form (frontend driverSchema) and the `employees` / `delivery_drivers` columns. Each
-// field's rule is written once and shared by both DTOs; the update DTO adds IsOmittable to the required ones.
-// DECIMAL(8, 2) for capacities: sent as strings like money, never as JS numbers.
+// Keep in step with the frontend driverSchema and the `employees` / `delivery_drivers` column sizes.
+
+// Capacities are DECIMAL(8, 2): sent as strings like money, never as JS numbers.
 const CAPACITY_PATTERN = /^\d{1,6}(\.\d{1,2})?$/;
 
 const Email = () => applyDecorators(
@@ -34,11 +34,10 @@ export class CreateDriverDto {
   @Phone() emergencyContactPhone!: string;
   @IsIn(EMPLOYMENT_CLASSIFICATIONS) employmentClassification!: (typeof EMPLOYMENT_CLASSIFICATIONS)[number];
   @IsIn(COMPENSATION_TYPES) compensationType!: (typeof COMPENSATION_TYPES)[number];
-  // Left out, a new driver is active.
   @IsOptional() @IsIn(EMPLOYMENT_STATUSES) employmentStatus?: (typeof EMPLOYMENT_STATUSES)[number];
   @Day() hireDate!: string;
   @OptionalDay() terminationDate?: string | null;
-  // Only with staff.view_payroll (checked by the service). Left out: no salary and no bank details.
+  // Only with staff.view_payroll (checked by the service).
   @IsOptional() @Amount() baseSalary?: string;
   @OptionalText(128) bankName?: string | null;
   @OptionalText(64) bankAccountIban?: string | null;

@@ -11,7 +11,6 @@ const PAYOUT_ERRORS = {
 	PAYOUT_REFERENCE_REUSED: 'payout.errors.referenceReused',
 } as const satisfies Record<string, ParseKeys<'billing'>>;
 
-// A refusal as a translation key: its own message when the code is known, the general one otherwise.
 export function payoutErrorKey(error: unknown): ParseKeys<'billing'> {
 	const code = error instanceof ApiError ? error.code : undefined;
 	return code && code in PAYOUT_ERRORS
@@ -50,7 +49,6 @@ const INVOICE_ERRORS = {
 	INVOICE_NOT_FOUND: 'invoices.errors.invoiceNotFound',
 } as const satisfies Record<string, ParseKeys<'billing'>>;
 
-// A refusal as a translation key: its own message when the code is known, the general one otherwise.
 export function invoiceErrorKey(error: unknown): ParseKeys<'billing'> {
 	const code = error instanceof ApiError ? error.code : undefined;
 	return code && code in INVOICE_ERRORS
@@ -58,7 +56,7 @@ export function invoiceErrorKey(error: unknown): ParseKeys<'billing'> {
 		: 'invoices.errors.unknown';
 }
 
-// The same for issuing, whose general message names the other action.
+// Like invoiceErrorKey, with a fallback message about issuing instead of creating.
 export function issueErrorKey(error: unknown): ParseKeys<'billing'> {
 	const key = invoiceErrorKey(error);
 	return key === 'invoices.errors.unknown' ? 'invoices.errors.issueUnknown' : key;

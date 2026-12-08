@@ -1,7 +1,6 @@
 import { formatNumber } from '@utils/format';
 import { useTranslation } from 'react-i18next';
 
-// A short list of names with a count and a bar sized against the largest count. With no counts it says so.
 export function CountList({
 	title,
 	items,

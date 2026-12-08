@@ -11,8 +11,8 @@ const actor = (request: AuthenticatedRequest): ClientsActor => ({
   meta: requestMeta(request),
 });
 
-// The merchants of the company named by X-Organization-Id (checked by RolesGuard). Reading needs clients.view; each
-// change has its own permission, which replaces it.
+// The company is the one named by X-Organization-Id, checked by RolesGuard. A method's @RequirePermission replaces the
+// class one.
 @Controller('clients')
 @RequirePermission('clients.view')
 export class ClientsController {

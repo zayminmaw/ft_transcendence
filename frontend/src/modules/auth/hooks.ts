@@ -32,7 +32,7 @@ export function useMe(options: { refetchOnMount?: 'always' } = {}) {
 	});
 }
 
-// The signed-in person's own audit trail across workspaces. Keyed by userId so it clears on logout/account switch.
+// Keyed by userId, so a placeholder from another account is never shown.
 export function useMyActivity(filters: AuditFilters) {
 	const { userId } = useAuth();
 	return useQuery({
@@ -46,7 +46,6 @@ export function useMyActivity(filters: AuditFilters) {
 	});
 }
 
-// The name to show for someone: the display name they chose, else their username.
 export function shownName(person: { username: string; displayName: string | null }) {
 	return person.displayName ?? person.username;
 }
@@ -145,7 +144,6 @@ export function useUpdateProfile() {
 	});
 }
 
-// Your picture, the same way: the card and the page show the new one at once.
 export function useUploadAvatar() {
 	const setUser = useSetMeUser();
 	return useMutation({

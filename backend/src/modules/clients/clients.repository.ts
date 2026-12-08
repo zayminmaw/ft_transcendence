@@ -14,9 +14,8 @@ type UpdateResult = { status: 'updated' | 'unchanged'; client: Client } | { stat
 const SORT_COLUMNS = { businessName: 'client.businessName', clientCode: 'client.clientCode', createdAt: 'client.createdAt' } as const;
 const SEARCHED = ['client.businessName', 'client.clientCode', 'client.contactPersonName', 'client.mobile1'];
 
-// The merchants of one company. Every query and change is scoped to the company; an id from another company is
-// simply not found. A taken client code is refused by the unique key (organization_id, client_code): the transaction
-// rolls back, audit row included.
+// Every query and change is scoped to the company, so an id from another company is not found. A taken client code is
+// refused by the unique key (organization_id, client_code) and the transaction rolls back, audit row included.
 @Injectable()
 export class ClientsRepository {
   constructor(private readonly database: DataSource) {}
@@ -76,8 +75,7 @@ export class ClientsRepository {
     }
   }
 
-  // Locks the row, so two edits at once run one after the other and each audits what it really changed. Changes
-  // equal to the saved values write nothing.
+  // Locks the row, so two edits at once run one after the other and each audits what it really changed.
   async update(organizationId: string, id: string, changes: ClientChanges, audit: AuditStep): Promise<UpdateResult> {
     try {
       return await this.database.transaction(async (manager) => {
@@ -98,7 +96,7 @@ export class ClientsRepository {
     }
   }
 
-  // Archived or active again: an update of isActive alone, so the state it already has changes nothing.
+  // Archiving an archived client (or reactivating an active one) comes back unchanged.
   async setActive(organizationId: string, id: string, isActive: boolean, audit: AuditStep) {
     return this.update(organizationId, id, { isActive }, audit);
   }

@@ -62,8 +62,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
 	return response.json() as Promise<T>;
 }
 
-// Authenticated file download (Bearer token + X-Organization-Id + one token refresh on 401), triggering a browser
-// download from a Blob without putting tokens in the URL.
+// Saves the file through a Blob URL, so the access token never goes into a link.
 export async function apiDownload(
 	path: string,
 	fallbackFilename: string,

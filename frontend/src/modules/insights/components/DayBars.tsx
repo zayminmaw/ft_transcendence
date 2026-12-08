@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { formatDate, formatNumber } from '@utils/format';
 
-// One bar for each day, no chart library. The tallest day fills the height; a day with no one is a thin tick. A hover
-// tooltip reaches only a mouse, so the numbers are also in a table that anyone can open, by keyboard or touch.
+// A day with no one is a thin tick. The hover title reaches only a mouse, so the numbers are also in a table anyone
+// can open by keyboard or touch.
 export function DayBars({ days }: { days: { day: string; members: number }[] }) {
 	const { t, i18n } = useTranslation('insights');
 	const tallest = Math.max(0, ...days.map((entry) => entry.members));

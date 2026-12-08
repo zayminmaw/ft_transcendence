@@ -20,8 +20,8 @@ type ClientsPage = {
 	total: number;
 };
 
-// Company-wide invoices list with search, status filter, pagination and summary counters.
-// Sits under 'clients' so creating, issuing or paying out refreshes the register too.
+// Under 'clients' so creating, issuing or paying out refreshes the register too. The previous page stays on screen
+// while the next loads, but never another company's.
 export function useInvoices() {
 	const { t } = useTranslation('billing');
 	const [search, setSearchValue] = useState('');
@@ -130,7 +130,7 @@ export function useExportInvoices() {
 	};
 }
 
-// Minimal merchant choices under billing.create_invoice, including archived merchants.
+// Every merchant of the company, archived ones included, fetched 50 at a time (the largest page size the API takes).
 export function useInvoiceClients(enabled: boolean) {
 	const query = useQuery({
 		queryKey: tenantQueryKey('clients', 'invoice-picker'),

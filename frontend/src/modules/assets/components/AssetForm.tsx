@@ -12,8 +12,7 @@ import { assetSchema, type AssetFormOutput, type AssetFormValues } from '../sche
 import { toAssetValues } from '../utils/assetFormValues';
 import { assetErrorField, assetErrorKey } from '../utils/errors';
 
-// The asset fields, for adding an asset (no `asset`) or editing one (assets.create). Saving opens the asset's page.
-// Vehicle fields show only for motorcycles and vans; an asset is retired by setting it decommissioned.
+// An asset is retired by editing its condition to decommissioned, which the API refuses while a driver has it.
 export function AssetForm({
 	asset,
 	defaultValues,
@@ -44,7 +43,7 @@ export function AssetForm({
 	const fieldError = (message?: string) => message && t(message as ParseKeys<'assets'>);
 	const backTo = asset ? companyPath(`assets/${asset.id}`) : companyPath('assets');
 	const formError = saveError && !assetErrorField(saveError);
-	// A new asset can't start decommissioned.
+	// Only an existing asset can be retired, so a new one isn't offered decommissioned.
 	const conditions = asset
 		? ASSET_CONDITIONS
 		: ASSET_CONDITIONS.filter((value) => value !== 'decommissioned');

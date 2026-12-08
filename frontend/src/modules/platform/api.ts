@@ -153,8 +153,7 @@ export type TenantActivity = {
 	};
 };
 
-// GET /api/platform/signins: sign-in counts across the whole platform. Counts only, no names, IPs or companies.
-// Days are UTC dates written as YYYY-MM-DD, the first is the start of the range and the last is today.
+// Counts only, no names, IPs or companies. Days are UTC dates (YYYY-MM-DD); the last one is today.
 export const SIGNINS_RANGES = [7, 30, 90] as const;
 export type SigninsRange = (typeof SIGNINS_RANGES)[number];
 export const SIGNINS_DEFAULT_RANGE: SigninsRange = 30;

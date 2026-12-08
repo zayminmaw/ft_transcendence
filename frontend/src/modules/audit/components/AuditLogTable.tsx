@@ -134,7 +134,6 @@ export function AuditLogTable({
 	);
 }
 
-// The sentence, then one chip per changed field.
 function EntrySummary({ entry }: { entry: AuditEntry }) {
 	const { t } = useTranslation('audit');
 	const changed = changeRows(entry).filter((row) => row.changed);

@@ -1,8 +1,7 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-// The clients API made two gaps in the default roles visible: no role could archive a merchant (clients.delete), and
-// no role could change a rate tier after creating the client (clients.edit with clients.view_financials). Dispatchers
-// run the merchant directory, so they archive; finance owns the rates, so it edits.
+// No default role could archive a client (clients.delete) or change its rate tier (clients.edit with
+// clients.view_financials). Dispatchers run the merchant directory, so they archive; finance owns the rates, so it edits.
 const GRANTS: [role: string, permission: string][] = [
   ['dispatcher', 'clients.delete'],
   ['finance', 'clients.edit'],

@@ -76,7 +76,7 @@ export function createNotificationDeduplicator(windowMs = LIVE_NOTIFICATION_DEDU
 
 	return {
 		shouldNotify(payload: NotificationPayload, now = Date.now()): boolean {
-			// Older servers do not identify the resource table. Equal IDs may then refer to different records.
+			// Without resourceType, equal ids may belong to different tables, so nothing is suppressed.
 			if (!payload.resourceType) return true;
 			for (const [key, seenAt] of seen) {
 				if (now - seenAt >= windowMs || now < seenAt) seen.delete(key);

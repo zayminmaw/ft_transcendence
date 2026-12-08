@@ -17,8 +17,6 @@ type WidgetFrameProps = {
 	children: ReactNode;
 };
 
-// Semantic <article> card with container-query support (@container), 1px hairline border, daisyUI 5 btn/alert
-// primitives, and sequential h2 headings under ModulePage h1.
 export function WidgetFrame({
 	title,
 	subtitle,

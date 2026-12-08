@@ -5,7 +5,6 @@ import { useCompanyPath } from '@hooks/useCompanyPath';
 import { ClientForm } from '../components/ClientForm';
 import { CLIENT_DEFAULT_VALUES } from '../constants';
 
-// /clients/new, for clients.create.
 export function CreateClientPage() {
 	const { t } = useTranslation('clients');
 	const companyPath = useCompanyPath();

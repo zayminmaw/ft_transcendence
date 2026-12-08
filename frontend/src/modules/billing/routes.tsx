@@ -7,5 +7,5 @@ export const cashHandoverRoutes: RouteObject[] = [
 	{ path: 'cash-handover', element: <CashHandoverPage /> },
 ];
 
-// Company-wide invoices register and CSV export (billing.create_invoice).
+// Needs billing.create_invoice; the CSV export also needs billing.export.
 export const invoicesRoutes: RouteObject[] = [{ path: 'invoices', element: <InvoicesPage /> }];

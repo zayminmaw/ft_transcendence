@@ -15,7 +15,7 @@ export class PermissionsRepository {
     return grant?.scope;
   }
 
-  // Which of these codes one role holds with full scope, in one query (the guard's rule, like grantedCodes).
+  // Which of these codes the role holds with full scope, in one query.
   async grantedOf(roleId: string, codes: readonly string[]): Promise<Set<string>> {
     if (codes.length === 0) return new Set();
     const grants = await this.rolePermissions.find({

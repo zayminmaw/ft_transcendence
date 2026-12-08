@@ -40,7 +40,7 @@ const INVALID_CREDENTIALS = { message: 'Unable to log in.', code: 'AUTH_INVALID_
 const SESSION_EXPIRED = { message: 'Your session has ended. Log in again.', code: 'AUTH_SESSION_EXPIRED' };
 const NO_PICTURE = { message: 'Choose a picture to upload.', code: 'AVATAR_MISSING' };
 
-// A profile picture: one JPEG, PNG or WebP image (storage's rule) of at most 2 MB.
+// Storage's image rule (JPEG, PNG or WebP), with a smaller 2 MB limit for profile pictures.
 const avatarUploadOptions = { ...imageUploadOptions, limits: { ...imageUploadOptions.limits, fileSize: 2 * 1024 * 1024 } };
 
 @Controller('auth')
@@ -122,9 +122,8 @@ export class AuthController {
     ]);
     return {
       user: await this.publicUser(user),
-      // Each company with the person's role there and what that role allows, so the interface shows only that.
       workspaces: workspaces.map((workspace) => {
-        // These parcel routes enforce ownership; other modules still require full scope.
+        // Only these parcel routes check ownership, so only they may offer an assigned-only grant.
         const assignedPermissions = (assigned[workspace.role.code] ?? []).filter((code) => ['parcels.view', 'parcels.mark_delivered'].includes(code));
         return { ...workspace, permissions: granted[workspace.role.code] ?? [], ...(assignedPermissions.length ? { assignedPermissions } : {}) };
       }),
@@ -133,7 +132,7 @@ export class AuthController {
     };
   }
 
-  // Your own profile, no company needed. Not before you choose your own password: only /me and the change itself are.
+  // Deliberately not @BeforePasswordChange(): an admin-given password must be replaced first.
   @Authenticated()
   @Patch('me')
   @SkipThrottle({ login: true, loginIp: true, refresh: true, password: true })
@@ -142,8 +141,7 @@ export class AuthController {
     return { user: await this.publicUser(user) };
   }
 
-  // Your picture, the same in every company: multipart/form-data with the image in "file". Like PATCH /me, not before
-  // you choose your own password.
+  // One picture for every company: it is stored as an account file, not a company file.
   @Authenticated()
   @Put('me/avatar')
   @SkipThrottle({ login: true, loginIp: true, refresh: true, password: true })
@@ -179,8 +177,7 @@ export class AuthController {
     return { accessToken: session.accessToken, user: await this.publicUser(user) };
   }
 
-  // Who you are, as /me, login and refresh show it. displayName is null until you choose one; avatarUrl is a signed
-  // link to your picture (valid 10 to 15 minutes, so /me hands out a fresh one), null for your initials.
+  // avatarUrl is a signed link valid for 10 to 15 minutes, so /me, login and refresh each hand out a fresh one.
   private async publicUser(user: User) {
     return {
       id: user.id,

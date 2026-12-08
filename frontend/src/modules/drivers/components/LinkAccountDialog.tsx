@@ -6,8 +6,7 @@ import { useLinkableAccounts } from '../hooks/useDriverAccounts';
 import { useDriverMutations } from '../hooks/useDriverMutations';
 import { driverErrorKey } from '../utils/errors';
 
-// Links a company member with the driver role to this driver, or unlinks the current one (drivers.manage). The
-// linked account is how a driver later sees only their own run. Mounted only while open.
+// Mounted only while open, so the choice starts empty each time.
 export function LinkAccountDialog({ driver, onClose }: { driver: Driver; onClose: () => void }) {
 	const { t } = useTranslation('drivers');
 	const { toast } = useToast();

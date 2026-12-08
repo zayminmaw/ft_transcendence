@@ -18,7 +18,6 @@ const UNIQUE_KEYS = { uq_org_employee_code: 'code_taken', uq_driver_org_license:
 type Conflict = (typeof UNIQUE_KEYS)[keyof typeof UNIQUE_KEYS];
 
 type Saved = { status: 'created' | 'updated' | 'unchanged'; driver: DriverRecord };
-// Every answer of a change: the saved driver, or the refusal it ended in.
 export type DriverResult = Saved | { status: Conflict | RuleRefusal | 'not_found' | 'account_not_linkable' };
 
 const SORT_COLUMNS = { lastName: 'employee.lastName', employeeCode: 'employee.employeeCode', hireDate: 'employee.hireDate' } as const;
@@ -78,9 +77,9 @@ export async function insertDriver(
   return employeeId;
 }
 
-// The drivers of one company: an `employees` row and its `delivery_drivers` row, always written together. Every
-// query and change is scoped to the company; an id from another company is simply not found. A taken employee code,
-// license number or account is refused by the per-company unique keys: the transaction rolls back, audit row included.
+// A driver is an `employees` row and its `delivery_drivers` row, always written together. Every query and change is
+// scoped to the company, so an id from another company is not found. A taken employee code, license number or account
+// is refused by the per-company unique keys and the transaction rolls back, audit row included.
 @Injectable()
 export class DriversRepository {
   constructor(private readonly database: DataSource) {}
@@ -121,7 +120,7 @@ export class DriversRepository {
       .andWhere("employee.employmentStatus <> 'terminated'")
       .setParameter('days', EXPIRY_WARNING_DAYS)
       .getRawOne<Record<keyof DriverCounts, string>>();
-    // An aggregate without GROUP BY always answers one row; the drivers answer numbers as strings.
+    // An aggregate without GROUP BY always returns one row; the totals come back as strings.
     return Object.fromEntries(Object.entries(row!).map(([name, value]) => [name, Number(value)])) as unknown as DriverCounts;
   }
 
@@ -163,8 +162,7 @@ export class DriversRepository {
     });
   }
 
-  // Locks the driver, so two edits at once run one after the other and each audits what it really changed. What
-  // changes, and whether it may, is planUpdate's decision.
+  // Locks the driver, so two edits at once run one after the other and each audits what it really changed.
   update(organizationId: string, id: string, changes: DriverChanges, audit: AuditStep): Promise<DriverResult> {
     return this.refusable(async (manager) => {
       const before = await this.findOne(manager, organizationId, id, true);
@@ -183,14 +181,13 @@ export class DriversRepository {
     });
   }
 
-  // Links an account (only an active driver-role member of the company) or unlinks it (null).
   linkAccount(organizationId: string, id: string, userId: string | null, audit: AuditStep): Promise<DriverResult> {
     return this.refusable(async (manager) => {
       const before = await this.findOne(manager, organizationId, id, true);
       if (!before) return { status: 'not_found' };
       if ((before.account?.userId ?? null) === userId) return { status: 'unchanged', driver: before };
       if (userId) {
-        // Shared: holds the membership as checked without making other links wait on the driver role's row.
+        // A share lock keeps the membership as checked until commit without making other links wait on the role's row.
         const [member] = await manager.query(
           `${MEMBERS_WITH_ROLE} AND member.user_id = ? LOCK IN SHARE MODE`, [organizationId, DRIVER_ROLE, userId],
         );

@@ -3,11 +3,10 @@ import { tenantQueryKey } from '@utils/query-keys';
 import { apiRequest } from '@services/api-client';
 import type { Invoice, InvoiceValues } from '../api';
 
-// Billing a merchant for a period. The list is refreshed also after a refusal: "nothing left to bill" can mean a draft
-// for that period was created by a request whose answer never arrived, and it should show in the list.
+// The list is refreshed also after a refusal: "nothing left to bill" can mean a draft for that period was created by
+// a request whose answer never arrived, and it should show in the list.
 export function useCreateInvoice() {
 	const queryClient = useQueryClient();
-	// POST /api/billing/invoices
 	const create = useMutation({
 		// A company switch while POST is in flight must not redirect its cache refresh.
 		onMutate: () => ({ clientsKey: tenantQueryKey('clients') }),

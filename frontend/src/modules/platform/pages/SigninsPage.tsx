@@ -6,8 +6,6 @@ import { SIGNINS_DEFAULT_RANGE, SIGNINS_RANGES, type SigninsRange } from '../api
 import { SigninsByDay } from '../components/SigninsByDay';
 import { useSignins } from '../hooks/useSignins';
 
-// How many people signed in across all companies and how many attempts failed, as counts. Platform administrators
-// only (the route sits under the platform layout). It never shows who signed in or which company they belong to.
 export function SigninsPage() {
 	const { t, i18n } = useTranslation('platform');
 	const [range, setRange] = useState<SigninsRange>(SIGNINS_DEFAULT_RANGE);

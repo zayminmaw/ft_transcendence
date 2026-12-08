@@ -1,5 +1,4 @@
-// /api/drivers: the couriers of the open company. A driver is an `employees` row (personnel_type 'driver') plus its
-// `delivery_drivers` row; the API creates both together. These are the shapes it answers with.
+// A driver is an `employees` row (personnel_type 'driver') plus its `delivery_drivers` row.
 // The API path of one driver, or of something under it (e.g. '/account').
 export const driverPath = (driverId: string, rest = '') =>
 	`drivers/${encodeURIComponent(driverId)}${rest}`;
@@ -30,7 +29,7 @@ export type DriverListParams = {
 	pageSize: number;
 };
 
-// The login account a driver uses; parcels later limit a driver to their own run through it.
+// The login account a driver signs in with; the parcels module uses it to limit a driver to their own parcels.
 export type DriverAccount = { userId: string; username: string };
 
 // Dates are 'YYYY-MM-DD' strings (DATE columns); money and capacities stay strings like the DECIMAL columns.
@@ -83,8 +82,8 @@ export type DriverList = {
 	total: number;
 	page: number;
 	pageSize: number;
-	// Over the whole company, whatever the search and filter. Terminated drivers are left out of the duty counts;
-	// `licensesExpiring` is active drivers whose license expires within EXPIRY_WARNING_DAYS or has expired.
+	// Over the whole company, whatever the search and filter, leaving out terminated drivers. `licensesExpiring` counts
+	// licenses that expire within EXPIRY_WARNING_DAYS or have expired.
 	counts: {
 		total: number;
 		available: number;

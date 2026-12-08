@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
-// Mirrors `driver_cod_settlements`: one driver's cash handover, checked by a cashier. DECIMAL columns stay strings.
+// One driver's cash handover, checked by a cashier.
 @Entity('driver_cod_settlements')
 export class DriverCodSettlement {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
@@ -9,7 +9,7 @@ export class DriverCodSettlement {
   @Column({ name: 'organization_id', type: 'bigint', unsigned: true })
   organizationId!: string;
 
-  // Unique across every company, so it is stored with the company id in front (see CodService).
+  // Unique across all companies, so CodService stores it with the company id in front.
   @Column({ name: 'settlement_reference', type: 'varchar', length: 64 })
   settlementReference!: string;
 

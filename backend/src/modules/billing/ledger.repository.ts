@@ -3,12 +3,11 @@ import type { EntityManager } from 'typeorm';
 import { Client } from '../clients/entities/client.entity';
 import { MerchantLedgerEntry } from './entities/merchant-ledger-entry.entity';
 
-// Everything runs on the caller's manager, so the ledger lines, the balances and whatever else the caller saves (its
-// audit row) commit together or not at all.
+// Everything runs on the caller's manager, so the ledger lines, the balances and the caller's audit row commit
+// together or not at all.
 @Injectable()
 export class LedgerRepository {
-  // The merchant of this company, locked until the caller's transaction ends, so no other post reads a balance this
-  // one is about to change. Another company's merchant is simply not found.
+  // Locked until the caller's transaction ends, so no other post reads a balance this one is about to change.
   lockClient(manager: EntityManager, organizationId: string, clientId: string): Promise<Client | null> {
     return manager.getRepository(Client).createQueryBuilder('client')
       .setLock('pessimistic_write')
@@ -16,7 +15,7 @@ export class LedgerRepository {
       .getOne();
   }
 
-  // One insert per line, in the order given, so ids rise with the balance chain.
+  // One insert per line, in order, so ids rise with the balance_after chain (the ledger history sorts by id).
   async insertEntries(manager: EntityManager, rows: Omit<MerchantLedgerEntry, 'id' | 'createdAt'>[]): Promise<MerchantLedgerEntry[]> {
     const repository = manager.getRepository(MerchantLedgerEntry);
     const saved: MerchantLedgerEntry[] = [];

@@ -1,7 +1,5 @@
-// /api/parcels: the waybills of the open company, from pickup to dispatch. These are the shapes it answers with.
-// Money and weight stay strings like the DECIMAL columns; times are ISO strings.
+// Shapes /api/parcels answers with. Money and weight stay strings like the DECIMAL columns; times are ISO strings.
 
-// The API path of one parcel, or of something under it (e.g. '/status').
 export const parcelPath = (parcelId: string, rest = '') =>
 	`parcels/${encodeURIComponent(parcelId)}${rest}`;
 
@@ -20,7 +18,7 @@ export type ParcelStatus =
 export type FailureReason =
 	'recipient_unavailable' | 'address_not_found' | 'refused' | 'cod_not_ready';
 
-// The list's queues, or one status.
+// ready: sorted, waiting for a driver; exceptions: failed or returned; assignable: sorted or failed. Or one status.
 export type ParcelQueue = 'all' | 'ready' | 'exceptions' | 'assignable' | ParcelStatus;
 
 export type ParcelSortKey = 'createdAt' | 'tracking' | 'merchant';
@@ -103,7 +101,7 @@ export type ParcelDetails = Parcel & {
 	proof: Record<ProofKind, ProofFile | null>;
 };
 
-// POST /api/parcels/:id/delivery, once the signature and photo are uploaded: both coordinates or neither.
+// Sent once the signature and photo are uploaded. Both coordinates or neither; the cash must equal the COD due.
 export type DeliveryValues = {
 	collectedAmount: string;
 	latitude: number | null;
@@ -131,10 +129,9 @@ export type DispatchDriver = ParcelDriver & {
 	run: (ParcelRun & { parcelsOut: number }) | null;
 };
 
-// GET /api/parcels/form-options: the active merchants and the zones already in use.
+// The active merchants, and the zones already used by drivers or parcels.
 export type ParcelFormOptions = { clients: ParcelClient[]; zones: string[] };
 
-// POST /api/parcels
 export type NewParcelValues = {
 	clientId: string;
 	recipientName: string;

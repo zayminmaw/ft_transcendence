@@ -10,8 +10,7 @@ const MAX_BYTES = 2 * 1024 * 1024;
 
 type Message = ParseKeys<'auth'>;
 
-// Change or remove your picture on the profile page. A chosen file is uploaded at once; the answer goes into the
-// cached /me, so the sidebar card and profile header show it straight away.
+// A chosen file is uploaded at once, with no separate save button.
 export function AvatarForm({ hasPicture }: { hasPicture: boolean }) {
 	const { t } = useTranslation('auth');
 	const inputId = useId();

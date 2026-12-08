@@ -5,13 +5,13 @@ import type { RequestMeta } from './request-meta';
 
 export type AuthAuditAction = 'login' | 'login_failed' | 'logout' | 'session_reuse' | 'password_changed' | 'profile_updated';
 
-// What changed, for actions that change something (a profile's display name). Never a password or a token.
+// Never a password or a token.
 export interface AuthAuditValues {
   oldValues?: Record<string, unknown>;
   newValues?: Record<string, unknown>;
 }
 
-// Auth's names for the shared audit trail. Logins happen before anyone is signed in, so the account is named here.
+// Takes the account as a parameter: at login nobody is signed in yet, so the request has no user to read it from.
 @Injectable()
 export class AuthAuditRepository {
   constructor(private readonly audit: AuditService) {}
@@ -27,7 +27,6 @@ export class AuthAuditRepository {
   ): Promise<void> {
     const entry: AuditEntry = {
       module: 'auth',
-      // In the trail, a profile change is an update of the account.
       action: action === 'profile_updated' ? 'update' : action,
       resourceType: action === 'logout' || action === 'session_reuse' ? 'session' : 'user',
       recordId: userId,

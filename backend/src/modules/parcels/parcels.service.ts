@@ -16,7 +16,6 @@ import type { AssignParcelDto, CreateParcelDto, DeliverParcelDto, ListParcelsQue
 import { type AuditStep, type ParcelResult, ParcelsRepository, type ProofFileIds, type Refusal } from './parcels.repository';
 import type { ParcelDetails, ParcelProof, ParcelRecord, ParcelTracking, ProofFile } from './types/parcel';
 
-// Who is asking: the verified company and role, and the account, for the history and the audit row.
 export interface ParcelsActor {
   tenant: TenantContext;
   userId: string;
@@ -39,7 +38,7 @@ function savedParcel(result: ParcelResult): ParcelRecord {
   throw REFUSALS[result.status]();
 }
 
-// A malformed id names no parcel, like an unknown one.
+// A malformed id gets the same 404 as an unknown one.
 function requireId(id: string) {
   if (!ID_PATTERN.test(id)) throw new NotFoundException(PARCEL_NOT_FOUND);
 }
@@ -49,16 +48,15 @@ function requireKind(kind: string): ProofKind {
   return kind as ProofKind;
 }
 
-// What the audit trail keeps of a parcel: the client, driver, vehicle and run by id. The allowlist in audit-resources
-// stores only its fields (the nested objects and timestamps are dropped) and decides what the platform may see.
+// Flattens the related records to ids. The parcel entry in audit-resources decides which fields are stored and how
+// they are masked; anything not listed there, like the nested objects and timestamps, is dropped.
 function auditSnapshot(parcel: ParcelRecord | null) {
   if (!parcel) return null;
   const { client, driver, vehicle, run } = parcel;
   return { ...parcel, clientId: client.id, driverId: driver?.id ?? null, vehicleId: vehicle?.id ?? null, runId: run?.id ?? null };
 }
 
-// The parcels of the open company. The company always comes from the verified tenant context, never from the
-// request.
+// The company always comes from the verified tenant context, never from the request body or query.
 @Injectable()
 export class ParcelsService {
   constructor(
@@ -77,7 +75,7 @@ export class ParcelsService {
     return { items: page.items, total: page.total, page: query.page, pageSize: query.pageSize, counts };
   }
 
-  // With signed links to its proof files: whoever may read the parcel may open them.
+  // Includes signed links to the proof files: whoever may read the parcel may open them.
   async get(tenant: TenantContext, id: string, userId: string, assignedOnly = false): Promise<ParcelDetails> {
     requireId(id);
     const stored = await this.parcels.find(tenant.organizationId, id, assignedOnly ? userId : undefined);
@@ -88,7 +86,7 @@ export class ParcelsService {
     return { ...parcel, canRecordDelivery, proof: await this.proofOf(tenant.organizationId, proofFileIds) };
   }
 
-  // Open to anyone with the number. Waybill numbers are upper case; the page may send what was typed.
+  // Public. Waybill numbers are upper case, but the page sends what was typed.
   async track(trackingNumber: string): Promise<ParcelTracking> {
     const number = trackingNumber.trim().toUpperCase();
     const parcel = TRACKING_PATTERN.test(number) ? await this.parcels.track(number) : null;
@@ -114,7 +112,6 @@ export class ParcelsService {
         recipientSecondaryPhone: values.recipientSecondaryPhone ?? null,
         deliveryLandmark: values.deliveryLandmark ?? null,
         isFragile: values.isFragile ?? false,
-        // Saved as typed would be "1.5"; the DECIMAL column answers "1.50".
         weightKg: Number(values.weightKg).toFixed(2),
         deliveryFee: Number(values.deliveryFee).toFixed(2),
         codAmount: Number(values.codAmount).toFixed(2),
@@ -135,7 +132,8 @@ export class ParcelsService {
     return parcel;
   }
 
-  // The cash is compared as saved ("120.5" is 120.50), so how it was typed doesn't matter.
+  // Normalised to two decimals because the repository compares it as a string with the DECIMAL column ("120.5" must
+  // match "120.50").
   async deliver(actor: ParcelsActor, id: string, body: DeliverParcelDto) {
     requireId(id);
     const collected = Number(body.collectedAmount).toFixed(2);
@@ -158,7 +156,7 @@ export class ParcelsService {
     return savedParcel(result);
   }
 
-  // Cancels a parcel that has not yet been picked up (preserves financial & delivery integrity for active shipments).
+  // Deletes the parcel, but only while it is still pickup_scheduled.
   async cancelScheduled(actor: ParcelsActor, id: string): Promise<void> {
     requireId(id);
     const result = await this.parcels.cancelScheduled(
@@ -181,9 +179,8 @@ export class ParcelsService {
     if (result.status === 'wrong_status') throw new ConflictException(PARCEL_CANNOT_CANCEL);
   }
 
-  // One file of the proof of a parcel out for delivery, replacing the one before. The file is written first, so it is
-  // removed again if the parcel refuses it (it moved on meanwhile); the replaced file goes once the parcel no longer
-  // points at it.
+  // The file is saved before the parcel row is updated, so it is deleted again if the update is refused (e.g. the
+  // parcel moved on meanwhile). The replaced file is deleted only after the parcel stops pointing at it.
   async uploadProof(actor: ParcelsActor, id: string, kind: string, file: UploadedFileInput | undefined): Promise<ProofFile> {
     requireId(id);
     const proofKind = requireKind(kind);
@@ -211,7 +208,7 @@ export class ParcelsService {
     return attached;
   }
 
-  // Takes one file off the proof of a parcel out for delivery and deletes it. Nothing there is fine.
+  // Removing a kind that has no file is not an error.
   async removeProof(actor: ParcelsActor, id: string, kind: string): Promise<void> {
     requireId(id);
     const organizationId = actor.tenant.organizationId;
@@ -238,8 +235,8 @@ export class ParcelsService {
     await Promise.all(fileIds.map((fileId) => this.storage.deleteQuietly(organizationId, fileId)));
   }
 
-  // Runs in the delivery's transaction before its audit row. Dispatch and return do not move pending COD; only the
-  // recorded collection enters it, until a cashier verifies the handover.
+  // Runs in the delivery's transaction, before its audit row. Only a recorded delivery adds to pending COD (dispatch
+  // and returns don't); the cashier's COD handover clears it.
   private withPendingCod(actor: ParcelsActor, collected: string, audit: AuditStep): AuditStep {
     return async (manager, before, after) => {
       await this.pendingCod.hold(manager, {
@@ -249,8 +246,7 @@ export class ParcelsService {
     };
   }
 
-  // The audit row for a change, written in the change's transaction. It also tells everyone viewing parcels to
-  // refresh (notifications module).
+  // Written in the change's transaction. The audit event is also what tells other users' parcel screens to refresh.
   private auditStep(actor: ParcelsActor, action: AuditAction): AuditStep {
     return (manager: EntityManager, before: ParcelRecord | null, after: ParcelRecord) => this.audit.record(manager, {
       module: 'parcels',

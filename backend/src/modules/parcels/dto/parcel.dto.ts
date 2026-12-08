@@ -10,9 +10,9 @@ import { FAILURE_REASONS, PARCEL_FILTERS, PARCEL_SORTS, type ParcelFilter, STATU
 
 // The same rules as the new parcel form and the `parcels` columns.
 const PHONE_PATTERN = /^\+?[0-9 ()-]{6,32}$/;
-// DECIMAL(12, 2) for money, DECIMAL(8, 2) for the weight: sent as strings, never as JS numbers.
+// Money is DECIMAL(12, 2) and weight DECIMAL(8, 2); both are sent as strings so no float rounding happens.
 const MONEY_PATTERN = /^\d{1,10}(\.\d{1,2})?$/;
-// More than zero: a parcel always weighs something.
+// The lookahead requires a non-zero digit, so the weight is above zero.
 const WEIGHT_PATTERN = /^(?=.*[1-9])\d{1,6}(\.\d{1,2})?$/;
 const NOTES_MAX_LENGTH = 2000;
 
@@ -23,7 +23,6 @@ const Amount = () => applyDecorators(Trim(), IsString(), Matches(MONEY_PATTERN, 
 const Id = () => applyDecorators(IsString(), Matches(ID_PATTERN, { message: '$property must be an id' }));
 
 export class CreateParcelDto {
-  // A merchant (client) of the open company.
   @Id() clientId!: string;
   @RequiredText(128) recipientName!: string;
   @Phone() recipientPhone!: string;
@@ -37,12 +36,11 @@ export class CreateParcelDto {
   @IsOptional() @IsBoolean() isFragile?: boolean;
   @Amount() deliveryFee!: string;
   @Amount() codAmount!: string;
-  // On the pickup_scheduled step of the history.
+  // Stored on the pickup_scheduled history event, not on the parcel.
   @OptionalText(NOTES_MAX_LENGTH) notes?: string | null;
 }
 
-// One step forward. Moving into the hub names where the parcel is; a failed attempt names why; a return to sender
-// says why in the notes.
+// in_hub_sorted needs hubLocation, failed_attempt needs reasonCode, and returned_to_sender needs notes.
 export class StatusMoveDto {
   @IsIn(STATUS_MOVE_TARGETS) status!: StatusMove;
 
@@ -66,8 +64,8 @@ export class AssignParcelDto {
   @OptionalText(NOTES_MAX_LENGTH) notes?: string | null;
 }
 
-// Confirms a delivery whose signature and photo are already uploaded (POST /parcels/:id/proof/:kind). The location is
-// where the device was, both coordinates or neither. The cash must equal the amount due; partial collection isn't supported.
+// The proof files are uploaded first (POST /parcels/:id/proof/:kind). Send both coordinates or neither. The cash must
+// equal the COD due; partial collection isn't supported.
 export class DeliverParcelDto {
   @Amount() collectedAmount!: string;
 

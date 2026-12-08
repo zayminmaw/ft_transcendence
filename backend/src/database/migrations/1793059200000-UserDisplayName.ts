@@ -1,6 +1,6 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-// The name people choose for themselves on their profile (auth part 2b). NULL: their username shows instead.
+// The name people choose on their profile. NULL shows their username instead.
 export class UserDisplayName1793059200000 implements MigrationInterface {
   // MariaDB DDL commits implicitly.
   transaction = false;

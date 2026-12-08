@@ -42,8 +42,6 @@ export function TenantDashboardPage() {
 	const canReadClientFinancials = perms.canViewClients && perms.canViewClientFinancials;
 	const hasFinanceWidget = perms.canReconcileCod || canReadClientFinancials;
 
-	// Build permission-gated quick actions matching neighboring pages (PeopleAccessPage, DispatchPage):
-	// secondary actions (bg-base-200) come first; the primary action (btn-primary) sits at the end.
 	const quickActions: QuickAction[] = [];
 	if (perms.canViewParcels && perms.canCreateParcels) {
 		quickActions.push({
@@ -114,14 +112,14 @@ export function TenantDashboardPage() {
 			primary: true,
 		});
 	}
-	// Keep at most 2 quick actions in the header (matching DispatchPage & PeopleAccessPage): one secondary + one primary.
+	// The header shows at most two actions: a secondary one, then the primary.
 	const primaryAction = quickActions.find((action) => action.primary) ?? quickActions[0];
 	const secondaryAction = quickActions.find((action) => action !== primaryAction);
 	const visibleActions = [secondaryAction, primaryAction].filter(
 		(action): action is QuickAction => Boolean(action),
 	);
 
-	// Build up to 4 role-tailored headline KPIs from the exact datasets this role is authorized to read.
+	// At most four headline numbers, each from data this role can read.
 	const kpis: AnalyticsItem[] = [];
 	const parcelStatuses = data.parcels.data?.counts.statuses;
 	const parcelExceptions = parcelStatuses
@@ -276,7 +274,6 @@ export function TenantDashboardPage() {
 		});
 	}
 
-	// Assemble visible widgets in priority order for the user's role.
 	const widgets: WidgetEntry[] = [];
 
 	if (perms.canViewParcels) {
@@ -441,7 +438,7 @@ export function TenantDashboardPage() {
 		});
 	}
 
-	// Compute balanced 12-column spans so every role's widget set lands on clean rows with zero awkward orphan holes.
+	// Spans on the 12-column grid, chosen so every row is filled whatever widgets the role sees.
 	const spanFor = (widget: WidgetEntry, index: number): string => {
 		const count = widgets.length;
 		if (count === 1) return 'lg:col-span-12';
@@ -454,7 +451,7 @@ export function TenantDashboardPage() {
 			if (index === 0) return 'lg:col-span-12';
 			return 'lg:col-span-6';
 		}
-		// 4+ widgets: lead wide widget takes 8 cols paired with a 4-col companion, remaining widgets pair cleanly 6+6.
+		// A wide first widget takes 8 columns beside a 4-column one; the rest go two per row, an odd last one alone.
 		if (index === 0 && widget.wide) return 'lg:col-span-8';
 		if (index === 1 && widgets[0]?.wide) return 'lg:col-span-4';
 		const remaining = count - 2;

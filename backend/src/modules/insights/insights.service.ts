@@ -1,5 +1,4 @@
-import { Inject, Injectable, Optional } from '@nestjs/common';
-import { ACTIVITY_NOW } from './activity-recorder';
+import { Injectable } from '@nestjs/common';
 import { InsightsRepository } from './insights.repository';
 import type { ActivityInsights, InsightsRange } from './types/insights';
 
@@ -9,14 +8,10 @@ const DAY_MS = 86_400_000;
 // membership, and the days are UTC dates ending today.
 @Injectable()
 export class InsightsService {
-  constructor(
-    private readonly repository: InsightsRepository,
-    @Optional() @Inject(ACTIVITY_NOW) private readonly now: () => Date = () => new Date(),
-  ) {}
+  constructor(private readonly repository: InsightsRepository) {}
 
   async read(organizationId: string, range: InsightsRange): Promise<ActivityInsights> {
-    const today = this.now();
-    const to = today.toISOString().slice(0, 10);
+    const to = new Date().toISOString().slice(0, 10);
     // The range counts today, so 7 days is today and the six before it.
     const from = new Date(Date.parse(`${to}T00:00:00Z`) - (range - 1) * DAY_MS).toISOString().slice(0, 10);
     const [activity, changes] = await Promise.all([

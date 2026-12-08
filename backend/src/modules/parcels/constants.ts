@@ -1,13 +1,12 @@
-// `parcels.lifecycle_status` and `parcel_events.status`. A new parcel starts at pickup_scheduled: draft is in the
-// schema for bulk uploads, which don't exist yet.
+// `parcels.lifecycle_status` and `parcel_events.status`. Nothing creates a draft parcel; new parcels start at
+// pickup_scheduled.
 export const PARCEL_STATUSES = [
   'draft', 'pickup_scheduled', 'picked_up', 'in_hub_sorted', 'out_for_delivery', 'delivered', 'failed_attempt', 'returned_to_sender',
 ] as const;
 export type ParcelStatus = (typeof PARCEL_STATUSES)[number];
 
-// The moves POST /parcels/:id/status makes (parcels.update_status), each from the one status it may follow. Out for
-// delivery comes only from an assignment (parcels.dispatch); delivered comes only from recording the delivery
-// (parcels.mark_delivered), which requires proof and records the cash the driver collected.
+// The moves POST /parcels/:id/status allows, each mapped to the one status it may follow. out_for_delivery is reached
+// only by assignment and delivered only by recording the delivery, which needs proof and the collected cash.
 export const STATUS_MOVES = {
   picked_up: 'pickup_scheduled',
   in_hub_sorted: 'picked_up',
@@ -23,8 +22,7 @@ export const ASSIGNABLE_STATUSES = ['in_hub_sorted', 'failed_attempt'] as const 
 // Stored in `parcels.failed_reason_code` and the failed attempt's event.
 export const FAILURE_REASONS = ['recipient_unavailable', 'address_not_found', 'refused', 'cod_not_ready'] as const;
 
-// The list's queues: every parcel, the ones waiting for a driver, the exceptions, the ones a dispatcher can (re)assign,
-// or one status.
+// List filters that cover more than one status; null means no status filter. A single status is also accepted.
 export const PARCEL_QUEUES = {
   all: null,
   ready: ['in_hub_sorted'],
@@ -35,9 +33,8 @@ export const PARCEL_FILTERS = [...Object.keys(PARCEL_QUEUES), ...PARCEL_STATUSES
 export type ParcelFilter = (typeof PARCEL_FILTERS)[number];
 export const PARCEL_SORTS = ['createdAt', 'tracking', 'merchant'] as const;
 
-// The files proof of delivery keeps, by the name the API uses, with the `parcels` column holding each one's file id.
-// The signature and photo are images; the delivery note (the paper the recipient signed) may also be a PDF. A
-// delivery needs the signature and the photo; the note is optional.
+// Proof of delivery files by API name, with the `parcels` column holding each file id. Only the delivery note may be a
+// PDF. A delivery can't be confirmed without the required ones.
 export const PROOF_FILES = {
   signature: { column: 'signature_file_id', property: 'signatureFileId', pdf: false, required: true },
   photo: { column: 'doorstep_photo_file_id', property: 'doorstepPhotoFileId', pdf: false, required: true },

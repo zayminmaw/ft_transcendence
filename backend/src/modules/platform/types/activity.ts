@@ -29,7 +29,7 @@ export interface ActivityEvent {
   id: string;
   createdAt: Date;
   action: string;
-  // Null only if the company or account has since been deleted.
+  // Null only if the company row no longer exists.
   tenant: { id: string; name: string } | null;
   actor: string | null;
   details: ActivityDetails;

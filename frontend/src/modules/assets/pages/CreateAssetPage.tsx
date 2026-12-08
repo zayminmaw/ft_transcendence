@@ -5,7 +5,6 @@ import { useCompanyPath } from '@hooks/useCompanyPath';
 import { AssetForm } from '../components/AssetForm';
 import { ASSET_DEFAULT_VALUES } from '../constants';
 
-// /assets/new, for assets.create.
 export function CreateAssetPage() {
 	const { t } = useTranslation('assets');
 	const companyPath = useCompanyPath();

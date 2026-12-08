@@ -7,8 +7,6 @@ import type { RoleOverview } from '../api';
 import { memberErrorKey } from '../errors';
 import { useRoleOverview } from '../hooks';
 
-// One card per company role, in the style of the page's tiles: how many people here have it, and what it allows,
-// grouped by module in plain words. Read-only: roles are the same in every company.
 export function RolesOverview() {
 	const { t, i18n } = useTranslation('rbac');
 	const roleName = useRoleName();
@@ -65,7 +63,7 @@ export function RolesOverview() {
 	);
 }
 
-// "parcels.view" belongs to "parcels"; modules keep the order the permissions come in (the docs' order).
+// "parcels.view" belongs to "parcels"; modules keep the order the API sends the permissions in.
 function byModule(permissions: RoleOverview['permissions']) {
 	const groups = new Map<string, RoleOverview['permissions']>();
 	for (const permission of permissions) {

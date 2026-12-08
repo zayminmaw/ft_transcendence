@@ -3,7 +3,7 @@ import { tenantQueryKey } from '@utils/query-keys';
 import { apiRequest } from '@services/api-client';
 import type { Invoice } from '../api';
 
-// One invoice with its parcel lines, read when its dialog opens. Under 'clients' like the list, so it follows a payout.
+// Under 'clients' like the list, so a payout (which can mark invoices paid) refreshes it.
 export function useInvoice(invoiceId: string) {
 	const query = useQuery({
 		queryKey: tenantQueryKey('clients', 'invoice', invoiceId),

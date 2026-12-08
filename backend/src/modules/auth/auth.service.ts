@@ -64,7 +64,7 @@ export class AuthService implements OnModuleInit {
     await this.audit.record('password_changed', userId, meta);
   }
 
-  // Your display name: "" or null clears it, so your username shows. Audited only when it actually changes.
+  // "" or null clears the display name, so the username shows. Audited only when it actually changes.
   async updateProfile(userId: string, displayName: string | null, meta: RequestMeta): Promise<User> {
     const user = await this.users.findById(userId);
     if (!user) throw new UnauthorizedException(SESSION_EXPIRED);
@@ -79,7 +79,7 @@ export class AuthService implements OnModuleInit {
     return { ...user, displayName: wanted };
   }
 
-  // Your picture, replacing the one before. Saved as a file of your account, not of a company.
+  // Saved as an account file, not a company file.
   async setAvatar(userId: string, file: UploadedFileInput, meta: RequestMeta): Promise<User> {
     const user = await this.users.findById(userId);
     if (!user) throw new UnauthorizedException(SESSION_EXPIRED);
@@ -93,7 +93,6 @@ export class AuthService implements OnModuleInit {
     }
   }
 
-  // Back to your initials. Without a picture there is nothing to do.
   async removeAvatar(userId: string, meta: RequestMeta): Promise<User> {
     const user = await this.users.findById(userId);
     if (!user) throw new UnauthorizedException(SESSION_EXPIRED);

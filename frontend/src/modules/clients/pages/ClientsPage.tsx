@@ -9,7 +9,6 @@ import type { Client, ClientStatusFilter } from '../api';
 import { ClientStatusBadge } from '../components/ClientStatusBadge';
 import { useClients } from '../hooks/useClients';
 
-// Clients / merchants: the company's merchant directory for anyone with clients.view.
 export function ClientsPage() {
 	const { t, i18n } = useTranslation('clients');
 	const companyPath = useCompanyPath();

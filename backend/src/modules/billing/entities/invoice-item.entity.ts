@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
-// Mirrors `invoice_items`: one parcel on one invoice. The parcel column is unique, so a parcel can be billed only once.
+// parcel_id is unique, so a parcel can be billed only once.
 @Entity('invoice_items')
 export class InvoiceItem {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })

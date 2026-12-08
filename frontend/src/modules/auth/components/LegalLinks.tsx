@@ -1,8 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-// The Privacy Policy and Terms of Service pages from the website, so they're one click away from the login page
-// and from inside the app too.
 export function LegalLinks({ className = '' }: { className?: string }) {
 	const { t } = useTranslation('auth');
 

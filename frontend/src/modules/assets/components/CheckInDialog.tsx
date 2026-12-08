@@ -6,8 +6,7 @@ import { RETURN_CONDITIONS } from '../constants';
 import { useAssetMutations } from '../hooks/useAssetMutations';
 import { assetErrorKey } from '../utils/errors';
 
-// Takes an asset back from its driver into the depot, with the condition it came back in (assets.assign). Mounted
-// only while open.
+// Mounted only while open, so the fields start fresh each time.
 export function CheckInDialog({
 	asset,
 	holder,

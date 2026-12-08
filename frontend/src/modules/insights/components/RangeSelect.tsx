@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { SelectFilter } from '@global-components';
 import { RANGES, type InsightsRange } from '../api';
 
-// How far back the page looks.
 export function RangeSelect({
 	value,
 	onChange,

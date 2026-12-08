@@ -2,6 +2,8 @@ import { Logger } from '@nestjs/common';
 
 type Entry = { sockets: Set<string>; timer?: NodeJS.Timeout };
 
+const GRACE_MS = 30_000;
+
 // Who is connected, per company, in memory only (presence is never stored). A person is one entry however many
 // sockets they have, so two tabs count as one. When the last socket closes they stay online for a grace period, so a
 // reconnect (every socket reconnects when its token expires, about every 15 minutes) never flickers their contacts'
@@ -13,7 +15,6 @@ export class PresenceRegistry {
 
   constructor(
     private readonly onChange: (organizationId: string, userId: string, online: boolean) => void | Promise<void>,
-    private readonly graceMs = 30_000,
   ) {}
 
   connect(organizationId: string, userId: string, socketId: string): void {
@@ -37,7 +38,7 @@ export class PresenceRegistry {
     entry.timer = setTimeout(() => {
       this.entries.delete(key);
       this.announce(organizationId, userId, false);
-    }, this.graceMs);
+    }, GRACE_MS);
     // A waiting timer must not hold the process open when the server shuts down.
     entry.timer.unref();
   }

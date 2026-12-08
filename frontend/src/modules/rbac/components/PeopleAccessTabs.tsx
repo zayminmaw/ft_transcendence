@@ -4,7 +4,6 @@ import { useCompanyPath } from '@hooks/useCompanyPath';
 import { useCan } from '@modules/auth';
 import { formatNumber } from '@utils/format';
 
-// The Figma's tabs under the page header: Members · n, and Roles & permissions for those who may see the roles.
 // Each tab is its own address, so it can be linked.
 export function PeopleAccessTabs({
 	members,

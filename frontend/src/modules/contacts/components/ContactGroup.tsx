@@ -6,8 +6,7 @@ import { shownName, useRoleName } from '@modules/auth';
 import { formatNumber } from '@utils/format';
 import type { Contact } from '../api';
 
-// One role's contacts: a table from tablet width up, cards on a phone. Status is plain text and follows the cached
-// list, so a live change shows here without a reload.
+// Status comes from the cached list, which presence events patch, so a live change shows without a reload.
 export function ContactGroup({
 	role,
 	contacts,

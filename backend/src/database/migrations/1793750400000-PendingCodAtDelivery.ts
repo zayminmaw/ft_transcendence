@@ -1,9 +1,10 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-// Run with all application writers stopped. Rebuild the derived balance rather
-// than subtracting old holds blindly: settled, returned and legacy-imported parcels must not strand phantom cash.
+// Run with all application writers stopped. Rebuilds the derived balance instead of subtracting old holds, so settled,
+// returned and legacy-imported parcels can't leave phantom cash behind.
 export class PendingCodAtDelivery1793750400000 implements MigrationInterface {
-  // DML only. Up overrides migrationsTransactionMode: 'none'. TypeORM's revert path needs --transaction each.
+  // Data only. up gets a transaction despite migrationsTransactionMode 'none', but TypeORM's revert ignores this flag:
+  // revert with --transaction each.
   transaction = true;
 
   up(queryRunner: QueryRunner): Promise<void> {
@@ -25,9 +26,8 @@ export class PendingCodAtDelivery1793750400000 implements MigrationInterface {
       WHERE parcel.lifecycle_status IN (${statuses}) AND collection.id IS NULL`;
 
     if (atDelivery) {
-      // Handover still clears COD due, and the delivery command requires exact collection. Imported mismatches need
-      // reconciliation, not an inferred balance. NULL legacy amounts follow the old handover's COD-due basis;
-      // do not populate collected_amount and pretend a collection was recorded.
+      // Handover still clears COD due, so a recorded collection that differs from it must be reconciled by hand, not
+      // inferred. NULL legacy amounts fall back to COD due; collected_amount is deliberately not back-filled.
       const inconsistent = await queryRunner.query(`SELECT parcel.id ${outstanding}
         AND parcel.collected_amount IS NOT NULL AND parcel.collected_amount <> parcel.cod_amount LIMIT 1`);
       if (inconsistent.length) throw new Error('Pending COD cutover: reconcile delivered parcels whose recorded collection differs from COD due before retrying.');

@@ -1,4 +1,4 @@
-import { Injectable, Optional } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { SigninsRepository } from './signins.repository';
 import type { PlatformSignins, SigninDayCounts, SigninsRange } from './types/signins';
 
@@ -8,14 +8,10 @@ const DAY_MS = 86_400_000;
 // the answer, with zeros where nothing happened, so the page never has gaps to fill.
 @Injectable()
 export class SigninsService {
-  // `now` can be overridden to fix what counts as today.
-  constructor(
-    private readonly repository: SigninsRepository,
-    @Optional() private readonly now: () => Date = () => new Date(),
-  ) {}
+  constructor(private readonly repository: SigninsRepository) {}
 
   async read(range: SigninsRange): Promise<PlatformSignins> {
-    const to = this.now().toISOString().slice(0, 10);
+    const to = new Date().toISOString().slice(0, 10);
     // The range counts today, so 7 days is today and the six before it.
     const from = new Date(Date.parse(`${to}T00:00:00Z`) - (range - 1) * DAY_MS).toISOString().slice(0, 10);
     const rows = await this.repository.countByDay(from, to);

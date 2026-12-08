@@ -1,5 +1,3 @@
-// /api/assets: the open company's vehicles and equipment, who has them, and their service history. These are the
-// shapes it answers with.
 // The API path of one asset, or of something under it (e.g. '/check-out').
 export const assetPath = (assetId: string, rest = '') =>
 	`assets/${encodeURIComponent(assetId)}${rest}`;
@@ -9,7 +7,8 @@ export type AssetCategory =
 
 export type AssetCondition = 'new' | 'good' | 'needs_maintenance' | 'decommissioned';
 
-// Available: in the depot and fit to go out. Checked out: with a driver. The others are the condition.
+// available: nobody has it and its condition is new or good. checked_out: a driver has it. The others filter by
+// condition.
 export type AssetStatusFilter =
 	'all' | 'available' | 'checked_out' | 'needs_maintenance' | 'decommissioned';
 
@@ -54,7 +53,6 @@ export type Asset = {
 	updatedAt: string;
 };
 
-// A past check-out, newest first.
 export type AssetAssignment = {
 	id: string;
 	driverId: string;
@@ -76,7 +74,7 @@ export type MaintenanceLog = {
 	createdAt: string;
 };
 
-// GET /api/assets/:id: the asset with its check-out history and service log, newest first.
+// Check-out history and service log come newest first.
 export type AssetDetails = Asset & {
 	assignments: AssetAssignment[];
 	maintenanceLogs: MaintenanceLog[];
@@ -106,7 +104,7 @@ export type AssetValues = Omit<
 
 export type CheckOutValues = { driverId: string; notes: string | null };
 
-// Checking in can also record the condition it came back in.
+// The condition the asset came back in.
 export type CheckInValues = { condition: AssetCondition; notes: string | null };
 
 // Logging a service also sets the condition it left the workshop in.

@@ -17,7 +17,6 @@ export function toAssetValues(values: AssetFormOutput): AssetValues {
 	};
 }
 
-// A saved asset as form fields: nulls become empty fields.
 export function toAssetFormValues(asset: Asset): AssetFormValues {
 	return {
 		assetTag: asset.assetTag,

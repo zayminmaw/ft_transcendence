@@ -1,7 +1,7 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-// Your profile picture (auth part 2b): an account file in storage_files. NULL: your initials show instead. Deleting the
-// file row clears it, so a missing picture can never break the account.
+// The profile picture, an account file in storage_files; NULL shows the initials. Deleting the file row clears it, so
+// a missing picture can never break the account.
 export class UserAvatar1793235600000 implements MigrationInterface {
   // MariaDB DDL commits implicitly.
   transaction = false;

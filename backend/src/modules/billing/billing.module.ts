@@ -16,9 +16,9 @@ import { PayoutsRepository } from './payouts.repository';
 import { PayoutsService } from './payouts.service';
 import { PendingCodService } from './pending-cod.service';
 
-// Money owed between the courier and its merchants. The ledger is the only code that changes a balance; the COD
-// handover, payouts and (later) invoices call it inside their own audited transaction. Reading a merchant's ledger
-// changes nothing.
+// LedgerService is the only code that changes a merchant's balance. The COD handover, payouts and recorded
+// deliveries (PendingCodService, used by the parcels module) call it inside their own transaction. Invoices never
+// change a balance.
 @Module({
   imports: [AuditModule],
   controllers: [InvoicesController, CodController, LedgerHistoryController, PayoutsController],

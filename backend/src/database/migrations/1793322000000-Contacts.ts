@@ -1,8 +1,7 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-// Contacts (auth part 2c): a person's saved colleagues in one company, one row per owner and contact. Both are
-// memberships, and both composite foreign keys carry organization_id, so the database itself keeps the pair inside the
-// company the row names. A row goes with either membership.
+// A person's saved colleagues in one company, one row per owner and contact. Both composite foreign keys carry
+// organization_id, so the database keeps the pair inside the row's company. A row is deleted with either membership.
 export class Contacts1793322000000 implements MigrationInterface {
   // MariaDB DDL commits implicitly.
   transaction = false;

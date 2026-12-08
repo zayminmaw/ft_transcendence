@@ -28,7 +28,6 @@ export class MembersController {
     return this.members.assignableRoles();
   }
 
-  // What each role allows, for the Roles & permissions tab. Seeing the role definitions is admin.manage_roles (only).
   @Get('roles')
   @RequirePermission('admin.manage_roles')
   roles(@Req() request: AuthenticatedRequest) {

@@ -3,7 +3,7 @@ import { Button, Dialog } from '@global-components';
 import { useRoleName } from '@modules/auth';
 import type { Member } from '../api';
 
-// After creating an account (Figma "Company user created"). The password never appears here.
+// The password is never shown here.
 export function UserCreatedDialog({
 	member,
 	company,

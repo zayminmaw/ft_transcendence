@@ -7,7 +7,6 @@ import { ClientNotFound } from '../components/ClientNotFound';
 import { useClientDetails } from '../hooks/useClients';
 import { toClientFormValues } from '../utils/clientFormValues';
 
-// /clients/:clientId/edit, for clients.edit.
 export function EditClientPage() {
 	const { clientId = '' } = useParams();
 	const { t } = useTranslation('clients');

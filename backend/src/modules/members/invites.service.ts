@@ -10,7 +10,6 @@ import type { SignupDto } from './dto/signup.dto';
 import { type InviteRecord, InvitesRepository } from './invites.repository';
 import { MembersRepository } from './members.repository';
 
-// 7 days for an invited user to register.
 const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 // Same printable-ASCII email rule as users/accounts.ts so invited emails can always log in.
 const EMAIL_PATTERN = /^[\x21-\x3F\x41-\x7E]+@[\x21-\x3F\x41-\x7E]+\.[\x21-\x3F\x41-\x7E]+$/;
@@ -172,8 +171,8 @@ export class InvitesService {
             after: { role: created.roleCode, isActive: true },
             meta,
           });
-          // The account, membership, consumed invite and session commit together. The user lookup and session
-          // insert must use this manager, including when every pool connection is already in a signup transaction.
+          // Uses this transaction's manager: another connection can't see the uncommitted account, and waiting for a
+          // second pool connection could hang when every connection is already inside a sign-up.
           session = await this.sessions.start(created.userId, meta, new Date(), manager);
         },
       );

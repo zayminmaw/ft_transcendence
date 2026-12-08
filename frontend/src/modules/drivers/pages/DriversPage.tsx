@@ -10,7 +10,6 @@ import { DutyStatusBadge } from '../components/DutyStatusBadge';
 import { DISPATCH_STATUSES } from '../constants';
 import { useDrivers } from '../hooks/useDrivers';
 
-// Drivers: the company's couriers for anyone with drivers.view; license dates with drivers.view_compliance.
 export function DriversPage() {
 	const { t, i18n } = useTranslation('drivers');
 	const companyPath = useCompanyPath();

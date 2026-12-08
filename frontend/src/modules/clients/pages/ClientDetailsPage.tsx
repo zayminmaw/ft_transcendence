@@ -12,7 +12,6 @@ import { ClientStatusBadge } from '../components/ClientStatusBadge';
 import { useClientDetails } from '../hooks/useClients';
 import { isRateTier } from '../utils/rateTier';
 
-// /clients/:clientId: one merchant's profile, pickup point and, with clients.view_financials, balances.
 export function ClientDetailsPage() {
 	const { clientId = '' } = useParams();
 	const { t, i18n } = useTranslation('clients');

@@ -4,7 +4,6 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { REQUEST_ID_HEADER, requestContextMiddleware } from './common/context/request-context';
 
-// Applies the global middleware, prefix and CORS settings for main.ts.
 export function configureApp(app: NestExpressApplication, corsOrigin: string) {
   // NGINX is the one proxy in front of the API, so req.ip is the real client address.
   app.set('trust proxy', 1);

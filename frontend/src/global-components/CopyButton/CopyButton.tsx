@@ -11,8 +11,8 @@ export type CopyButtonProps = {
 	statusClassName?: string;
 };
 
-// Accessible clipboard copy control: feedback lives in an external role="status" region,
-// the button stays enabled for retries, and repeated messages append \u00A0 for VoiceOver.
+// The result is announced in a separate role="status" region, so the button stays usable for a retry. A repeated
+// message gets a trailing no-break space, or VoiceOver would not announce the same text again.
 export function CopyButton({
 	text,
 	label,

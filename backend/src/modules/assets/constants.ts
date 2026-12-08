@@ -1,4 +1,4 @@
-// The ENUM values of the `assets` columns, in the order the screens list them.
+// Must match the ENUM values of the `assets` columns.
 export const ASSET_CATEGORIES = ['motorcycle', 'van', 'thermal_bag', 'barcode_scanner', 'mobile_pos', 'other'] as const;
 export type AssetCategory = (typeof ASSET_CATEGORIES)[number];
 export const ASSET_CONDITIONS = ['new', 'good', 'needs_maintenance', 'decommissioned'] as const;
@@ -12,7 +12,7 @@ export const READY_CONDITIONS = ['new', 'good'] as const satisfies readonly Asse
 export const ASSET_STATUS_FILTERS = ['all', 'available', 'checked_out', 'needs_maintenance', 'decommissioned'] as const;
 export type AssetStatusFilter = (typeof ASSET_STATUS_FILTERS)[number];
 export const ASSET_SORTS = ['assetTag', 'assetName'] as const;
-// Free text: the notes of an asset, a check-out, a check-in or a service.
+// Same limit as the frontend forms; the notes columns are TEXT.
 export const NOTES_MAX_LENGTH = 2000;
 
 // The columns the asset form sets.

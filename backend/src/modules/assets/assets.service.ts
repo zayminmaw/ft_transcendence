@@ -13,7 +13,6 @@ import {
 import type { CheckInDto, CheckOutDto, CreateAssetDto, ListAssetsQueryDto, MaintenanceDto, UpdateAssetDto } from './dto/asset.dto';
 import type { AssetDetails, AssetRecord, AssetValues, MaintenanceValues } from './types/asset';
 
-// Who is asking: the verified company, and the account, for the audit row.
 export interface AssetsActor {
   tenant: TenantContext;
   userId: string;
@@ -32,7 +31,6 @@ const REFUSALS: Record<Refusal, () => Error> = {
   driver_unavailable: () => new BadRequestException(ASSET_DRIVER_UNAVAILABLE),
 };
 
-// The saved asset of a change, or the refusal it ended in.
 function savedAsset(result: AssetResult): AssetDetails {
   if ('asset' in result) return result.asset;
   throw REFUSALS[result.status]();
@@ -40,17 +38,15 @@ function savedAsset(result: AssetResult): AssetDetails {
 
 const AMOUNT_FIELDS = ['acquisitionCost', 'currentBookValue', 'serviceCost'];
 
-// What a new asset gets for each optional field left out: good, at no cost, with no details.
 const CREATE_DEFAULTS = {
   currentCondition: 'good', acquisitionCost: '0.00', currentBookValue: '0.00', licensePlate: null, vin: null,
   insurancePolicyNumber: null, roadTaxExpiry: null, notes: null,
 } as const satisfies Partial<AssetValues>;
-// And a service: free of charge, with no workshop, next due date or notes.
 const SERVICE_DEFAULTS = {
   serviceCost: '0.00', vendorServiceCenter: null, nextServiceDue: null, notes: null,
 } as const satisfies Partial<MaintenanceValues>;
 
-// A malformed id names no asset, like an unknown one.
+// A malformed id gets the same 404 as an unknown one.
 function requireId(id: string) {
   if (!ID_PATTERN.test(id)) throw new NotFoundException(ASSET_NOT_FOUND);
 }
@@ -61,8 +57,7 @@ const editSnapshot: Snapshot = (asset) => Object.fromEntries(ASSET_FIELDS.map((f
 const holderSnapshot: Snapshot = ({ holder }) => ({ holder: holder && { driverId: holder.driverId, driverName: holder.driverName } });
 const returnSnapshot: Snapshot = (asset) => ({ ...holderSnapshot(asset), currentCondition: asset.currentCondition });
 
-// The vehicles and equipment of the open company. The company always comes from the verified tenant context, never
-// from the request.
+// The company always comes from the verified tenant context, never from the request body.
 @Injectable()
 export class AssetsService {
   constructor(
@@ -109,7 +104,7 @@ export class AssetsService {
     return savedAsset(await this.assets.checkIn(actor.tenant.organizationId, id, values, this.auditStep(actor, 'revoke', returnSnapshot)));
   }
 
-  // 'YYYY-MM-DD' strings compare in date order. The audit row keeps the condition, and the service as logged.
+  // 'YYYY-MM-DD' strings compare in date order, so a string comparison is enough.
   async logMaintenance(actor: AssetsActor, id: string, body: MaintenanceDto) {
     requireId(id);
     if (body.nextServiceDue && body.nextServiceDue <= body.serviceDate) throw new BadRequestException(SERVICE_DUE_BEFORE_SERVICE);
@@ -118,8 +113,7 @@ export class AssetsService {
     return savedAsset(await this.assets.logMaintenance(actor.tenant.organizationId, id, { ...service, condition }, audit));
   }
 
-  // The audit row for a change, written in the change's transaction: the snapshot of the asset before and after, and
-  // anything the change adds to the after side.
+  // Runs inside the change's transaction, so the change and its audit row are saved together or not at all.
   private auditStep(actor: AssetsActor, action: AuditAction, snapshot: Snapshot, added: object = {}): AuditStep {
     return (manager: EntityManager, before, after) => this.audit.record(manager, {
       module: 'assets',

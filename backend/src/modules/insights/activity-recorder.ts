@@ -1,8 +1,5 @@
-import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InsightsRepository } from './insights.repository';
-
-// Optional clock override; defaults to the current time.
-export const ACTIVITY_NOW = Symbol('ACTIVITY_NOW');
 
 // Rows older than this many days are deleted.
 export const ACTIVITY_RETENTION_DAYS = 90;
@@ -21,10 +18,7 @@ export class ActivityRecorder {
   private purgedDay?: string;
   private purging = false;
 
-  constructor(
-    private readonly repository: InsightsRepository,
-    @Optional() @Inject(ACTIVITY_NOW) private readonly now: () => Date = () => new Date(),
-  ) {}
+  constructor(private readonly repository: InsightsRepository) {}
 
   // The member connected to the company today. One write per member, company and UTC day for this process. Rows past
   // the retention are deleted once a day, on the first connect that finds that not done yet.
@@ -75,7 +69,7 @@ export class ActivityRecorder {
   }
 
   private today(): string {
-    return this.now().toISOString().slice(0, 10);
+    return new Date().toISOString().slice(0, 10);
   }
 
   private warn(message: string, error: unknown): void {

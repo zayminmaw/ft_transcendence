@@ -41,7 +41,6 @@ export function PasswordInput({
 	);
 }
 
-// The eye while the password is hidden; the crossed-out eye while it is shown.
 function EyeIcon({ crossed }: { crossed: boolean }) {
 	return (
 		<svg

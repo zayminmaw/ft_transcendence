@@ -69,7 +69,7 @@ export class AuditLog {
 	@Column({ name: 'new_values', type: 'json', nullable: true })
 	newValues!: Record<string, unknown> | null;
 
-	// Words for the description, e.g. { installment: 'Final Payment' }; the frontend translates the sentence.
+	// Words for the description, e.g. { invoicesPaid: 3 }; the frontend builds the translated sentence from them.
 	@Column({ type: 'json', nullable: true })
 	metadata!: Record<string, unknown> | null;
 

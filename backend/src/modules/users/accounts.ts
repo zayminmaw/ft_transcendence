@@ -22,8 +22,8 @@ const USERNAME_PATTERN = /^[A-Za-z0-9._-]{3,64}$/;
 // Printable ASCII only: login refuses anything else, so an account with an accented email could never log in by email.
 const EMAIL_PATTERN = /^[\x21-\x3F\x41-\x7E]+@[\x21-\x3F\x41-\x7E]+\.[\x21-\x3F\x41-\x7E]+$/;
 
-// The one way to create an account (company admins, tenant onboarding, the first-admin command), inside the caller's
-// transaction. Never attaches to, overwrites or resets an existing account. Returns the new user's id.
+// Creates an account inside the caller's transaction (company admins, invite sign-up, the platform-admin command).
+// Never attaches to, overwrites or resets an existing account. Returns the new user's id.
 export async function createAccount(manager: EntityManager, input: NewAccount): Promise<string> {
   const username = input.username.trim();
   const email = input.email.trim();

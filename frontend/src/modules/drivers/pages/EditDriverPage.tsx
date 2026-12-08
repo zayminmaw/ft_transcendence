@@ -7,7 +7,6 @@ import { DriverNotFound } from '../components/DriverNotFound';
 import { useDriverDetails } from '../hooks/useDrivers';
 import { toDriverFormValues } from '../utils/driverFormValues';
 
-// /drivers/:driverId/edit, for drivers.manage.
 export function EditDriverPage() {
 	const { driverId = '' } = useParams();
 	const { t } = useTranslation('drivers');

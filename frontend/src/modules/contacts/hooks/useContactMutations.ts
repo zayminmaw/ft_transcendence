@@ -2,10 +2,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { tenantQueryKey } from '@utils/query-keys';
 import { addContact, removeContact } from '../api';
 
-// Both lists change with every add or remove, and a refusal (already added, no longer allowed) means the page was out
-// of date, so the lists reload after a failure too. The key is taken when the call starts, not when the answer comes:
-// an answer that arrives after the person switched company or logged out reloads the company and account it was
-// sent for, and never touches another one's cache (same idea as the profile save).
+// Both lists reload after every add or remove, and after a refusal too, since that means the page was out of date.
+// The key is captured in onMutate, so an answer that arrives after a company switch or logout reloads the company and
+// account it was sent for, never the current one.
 function useReloadContacts() {
 	const queryClient = useQueryClient();
 	return {

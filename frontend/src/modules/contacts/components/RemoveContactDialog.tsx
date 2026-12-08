@@ -5,8 +5,8 @@ import { errorCode } from '@services/api-client';
 import type { Contact } from '../api';
 import { useRemoveContact } from '../hooks/useContactMutations';
 
-// Asks before taking someone out of your contacts. Mounted only while open, so every opening starts clean. The list
-// reloads after the call either way, so if the person was already gone they disappear from it.
+// Mounted only while open, so every opening starts clean. The list reloads after the call either way, so a person who
+// was already removed disappears from it.
 export function RemoveContactDialog({
 	contact,
 	onClose,

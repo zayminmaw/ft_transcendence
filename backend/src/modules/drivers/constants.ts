@@ -38,7 +38,7 @@ export type FieldGroup = keyof typeof FIELD_GROUPS;
 
 export const DRIVER_STATUS_FILTERS = [...DISPATCH_STATUSES, 'all'] as const;
 export const DRIVER_SORTS = ['lastName', 'employeeCode', 'hireDate'] as const;
-// The duty statuses a person sets by hand. On pickup and out for delivery will come from dispatch.
+// The duty statuses that can be set by hand; on_pickup and out_for_delivery can't.
 export const MANUAL_DISPATCH_STATUSES = ['available', 'off_duty', 'suspended'] as const satisfies readonly DispatchStatus[];
 // The role an account needs to be linked to a driver.
 export const DRIVER_ROLE = 'driver';

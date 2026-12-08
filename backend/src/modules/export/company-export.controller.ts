@@ -7,8 +7,8 @@ import { CompanyExportDeniedFilter } from './company-export-denied.filter';
 import { CompanyExportService } from './company-export.service';
 import { CompanyExportQueryDto } from './dto/company-export-query.dto';
 
-// Strictly Tenant Admin only: `admin.manage_users` is held exclusively by org_admin.
-// Every query inside CompanyExportService is scoped to request.tenant!.organizationId.
+// Of the seeded roles only org_admin holds admin.manage_users, so this is the company admin's export. The company
+// comes from the verified tenant context, never from the query.
 @Controller('company-export')
 @RequirePermission('admin.manage_users')
 export class CompanyExportController {

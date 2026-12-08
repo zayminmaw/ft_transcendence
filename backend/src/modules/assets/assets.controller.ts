@@ -11,9 +11,8 @@ const actor = (request: AuthenticatedRequest): AssetsActor => ({
   meta: requestMeta(request),
 });
 
-// The vehicles and equipment of the company named by X-Organization-Id (checked by RolesGuard). Reading needs
-// assets.view. Adding and editing need assets.create (there is no assets.edit), checking out and in assets.assign,
-// and logging a service assets.log_maintenance.
+// The company is the one named by X-Organization-Id, checked by RolesGuard. Editing uses assets.create because there
+// is no assets.edit permission.
 @Controller('assets')
 @RequirePermission('assets.view')
 export class AssetsController {

@@ -88,9 +88,8 @@ export class EventsGateway implements OnGatewayInit, OnGatewayConnection {
 		]);
 		// The client reconnects with a refreshed token, and that handshake re-checks the membership.
 		const expiry = setTimeout(() => socket.disconnect(true), Math.max(0, expiresAt * 1000 - Date.now()));
-		// Presence counts this socket for the person, in this company only.
 		this.presence.connect(tenant.organizationId, user.id, socket.id);
-		// The member had this company open today. Fire and forget: the recorder never throws.
+		// Fire and forget: the recorder never throws.
 		void this.activity.markActive(tenant.organizationId, user.id);
 		socket.once('disconnect', () => {
 			clearTimeout(expiry);
@@ -133,7 +132,7 @@ export class EventsGateway implements OnGatewayInit, OnGatewayConnection {
 	}
 
 	// Mirrors JwtAuthGuard's claim checks, and RolesGuard's refusal of accounts that must still change an admin-given
-	// password; keep them in sync until auth exposes a shared verifier.
+	// password; keep them in sync.
 	private async verifyAccessToken(token: string): Promise<{ userId: string; expiresAt: number }> {
 		const payload = await this.jwt.verifyAsync<{ sub?: unknown; exp?: unknown; mustChangePassword?: unknown }>(token);
 		if (typeof payload.sub !== 'string' || !positiveId.test(payload.sub) || typeof payload.exp !== 'number') {

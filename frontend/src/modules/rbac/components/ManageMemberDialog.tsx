@@ -15,9 +15,8 @@ import {
 
 type Step = 'details' | 'changeRole' | 'confirmActive' | 'confirmReset' | 'password';
 
-// One person's access in this company: switch the membership off or on, or reset a forgotten password. The one-time
-// password lives only in this dialog's state; closing the dialog unmounts it and the password is gone, so while it
-// shows only the Close button closes the dialog.
+// A reset's one-time password lives only in this dialog's state and is gone once it closes, so while it shows only the
+// Close button closes the dialog.
 export function ManageMemberDialog({
 	member,
 	company,

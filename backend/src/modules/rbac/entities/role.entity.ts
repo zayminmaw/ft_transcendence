@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
-// Mirrors `roles`. Roles are shared by every company (see the roles task).
+// Roles are shared by every company; a company does not define its own.
 @Entity('roles')
 export class Role {
   @PrimaryGeneratedColumn({ type: 'int', unsigned: true })

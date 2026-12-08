@@ -1,6 +1,6 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-// Files of an account rather than a company (a profile picture first): organization_id NULL. The bytes live under
+// Files of an account rather than a company (e.g. a profile picture) have organization_id NULL. The bytes live under
 // <STORAGE_DIR>/accounts/.
 export class StorageAccountFiles1793232000000 implements MigrationInterface {
   // MariaDB DDL commits implicitly.

@@ -19,8 +19,7 @@ export function publicMember(member: Member) {
   return { userId, username, email, displayName, role: { code: role.code, name: role.name }, isActive, lastLoginAt, mustChangePassword };
 }
 
-// "People & access": company admins (admin.manage_users) run their own people. The company always comes from the
-// verified tenant context, never from the request body.
+// The company always comes from the verified tenant context, never from the request body.
 @Injectable()
 export class MembersService {
   constructor(
@@ -58,8 +57,8 @@ export class MembersService {
     return publicMember(member);
   }
 
-  // Their access to this company ends on the next request (the guard checks membership every time); other companies
-  // and sessions are untouched. Asking for the current state again changes nothing.
+  // Access to this company ends on the next request (the guard checks membership every time); other companies and
+  // sessions are untouched.
   async setActive(tenant: TenantContext, actorId: string, userId: string, isActive: boolean, meta: RequestMeta) {
     const member = await this.requireTarget(tenant, actorId, userId);
     if (member.isActive === isActive) return publicMember(member);
@@ -70,9 +69,8 @@ export class MembersService {
     return publicMember({ ...member, isActive });
   }
 
-  // Another role in this company, from the person's next request (the guard reads the membership every time). A role
-  // belongs to one membership, so people who also work elsewhere can change too. The current role again changes
-  // nothing.
+  // Takes effect on the next request (the guard reads the membership every time). A role belongs to one membership,
+  // so people who also work in another company can be changed too.
   async changeRole(tenant: TenantContext, actorId: string, userId: string, roleCode: string, meta: RequestMeta) {
     const member = await this.requireTarget(tenant, actorId, userId);
     const role = (await this.members.companyRoles()).find(({ code }) => code === roleCode);
@@ -96,8 +94,8 @@ export class MembersService {
     return { temporaryPassword: password };
   }
 
-  // Someone in this company who isn't you. No "admin powers you lack" check yet: only org_admin can manage users
-  // and it holds every admin permission (waiyan, 2026-10-22; the roles task adds it if that changes).
+  // No check that the target holds powers the actor lacks: only org_admin has admin.manage_users, and it holds every
+  // permission. Add one if another role ever gets admin.manage_users.
   private async requireTarget(tenant: TenantContext, actorId: string, userId: string): Promise<Member> {
     const member = /^[1-9]\d*$/.test(userId) ? await this.members.find(tenant.organizationId, userId) : undefined;
     if (!member) throw new NotFoundException(NOT_FOUND);

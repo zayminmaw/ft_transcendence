@@ -45,7 +45,6 @@ export class SessionsRepository {
     await new EntitySessionsTransaction(this.sessions.manager).revoke(id, reason, at);
   }
 
-  // Ends every open session of a user, or every one except the session named by keepFamilyId.
   async revokeAllForUser(userId: string, reason: RevokeReason, at: Date, keepFamilyId?: string): Promise<void> {
     await this.sessions.update(
       { userId, revokedAt: IsNull(), ...(keepFamilyId ? { familyId: Not(keepFamilyId) } : {}) },
@@ -61,8 +60,8 @@ export class SessionsRepository {
 class EntitySessionsTransaction implements SessionsTransaction {
   constructor(private readonly manager: EntityManager) {}
 
-  // Finds the session by family id, then locks it by primary key (SELECT ... FOR UPDATE). Locking by primary key keeps
-  // two refreshes of one token from deadlocking, which happened when the lock went through the token_hash unique index.
+  // Finds the id first, then locks by primary key: locking through the token_hash unique index let two refreshes of
+  // one token deadlock.
   async lockByFamilyId(familyId: string): Promise<UserSession | undefined> {
     const match = await this.manager.findOne(UserSession, { select: { id: true }, where: { familyId } });
     if (!match) return undefined;

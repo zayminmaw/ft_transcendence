@@ -17,7 +17,6 @@ import type {
 export type AuditStep = (manager: EntityManager, before: AssetRecord | null, after: AssetRecord) => Promise<void>;
 
 type Saved = { status: 'created' | 'updated' | 'unchanged'; asset: AssetDetails };
-// Every answer of a change: the saved asset, or the refusal it ended in.
 export type AssetResult = Saved | { status: RuleRefusal | 'not_found' | 'tag_taken' | 'driver_unavailable' };
 
 type Row = Record<string, unknown>;
@@ -83,9 +82,8 @@ function toRecord(row: Row): AssetRecord {
   };
 }
 
-// The vehicles and equipment of one company, who has them, and their services. Every query and change is scoped to
-// the company; an id from another company is simply not found. Each change locks the asset row first, so two
-// check-outs of one asset run one after the other and only the first finds it free.
+// Every query and change is scoped to the company, so an id from another company is not found. Each change locks the
+// asset row first, so two check-outs of one asset run one after the other and only the first finds it free.
 @Injectable()
 export class AssetsRepository {
   constructor(private readonly database: DataSource) {}
@@ -144,7 +142,6 @@ export class AssetsRepository {
     }
   }
 
-  // Changes equal to the saved values write nothing. What changes, and whether it may, is planUpdate's decision.
   async update(organizationId: string, id: string, changes: AssetChanges, audit: AuditStep): Promise<AssetResult> {
     try {
       return await this.change(organizationId, id, async (manager, before) => {
@@ -160,8 +157,8 @@ export class AssetsRepository {
     }
   }
 
-  // To a driver of this company who still works here. The driver's row is held shared, so they can't be terminated
-  // halfway.
+  // Only a driver of this company who isn't terminated. The share lock on the driver's row stops them being terminated
+  // before this commits.
   checkOut(organizationId: string, id: string, { driverId, notes }: CheckOut, audit: AuditStep): Promise<AssetResult> {
     return this.change(organizationId, id, async (manager, before) => {
       const refusal = checkOutRefusal(before);
@@ -180,7 +177,6 @@ export class AssetsRepository {
     });
   }
 
-  // Closes the open check-out and records the condition the asset came back in.
   checkIn(organizationId: string, id: string, { condition, notes }: CheckIn, audit: AuditStep): Promise<AssetResult> {
     return this.change(organizationId, id, async (manager, before) => {
       const refusal = checkInRefusal(before);
@@ -195,7 +191,6 @@ export class AssetsRepository {
     });
   }
 
-  // Adds the service to the log and records the condition the asset left the workshop in.
   logMaintenance(organizationId: string, id: string, { condition, ...log }: MaintenanceValues, audit: AuditStep): Promise<AssetResult> {
     return this.change(organizationId, id, async (manager, before) => {
       const refusal = maintenanceRefusal(before);
@@ -206,7 +201,7 @@ export class AssetsRepository {
     });
   }
 
-  // Locks the asset row until the transaction ends, then hands the work the asset as it is (without its history).
+  // Locks the asset row until the transaction ends, then hands the work the current asset (without its history).
   private change(
     organizationId: string,
     id: string,
@@ -221,7 +216,7 @@ export class AssetsRepository {
     });
   }
 
-  // Always written, so updated_at moves when only a check-out or a service changed.
+  // Sets updated_at explicitly so it moves even when no assets column changes (a check-out).
   private async touch(manager: EntityManager, organizationId: string, id: string, values: Partial<Asset>) {
     await manager.update(Asset, { organizationId, id }, { ...values, updatedAt: () => 'CURRENT_TIMESTAMP' });
   }

@@ -28,8 +28,8 @@ export class FortyTwoController {
   }
 
   @Get('callback')
-  // Anyone can invent a matching cookie and state, and each try can call 42 with a 10-second timeout.
-  // shortcut: over the limit shows the guard's JSON 429, not /login; add a redirect if real users hit it.
+  // Rate-limited because anyone can invent a matching cookie and state, and each try can call 42 with a 10-second
+  // timeout. Over the limit the guard answers with a JSON 429, not a redirect to /login.
   @UseGuards(AuthThrottlerGuard)
   @SkipThrottle({ login: true, refresh: true, password: true })
   async callback(@Query() query: Record<string, unknown>, @Req() request: Request, @Res() response: Response): Promise<void> {

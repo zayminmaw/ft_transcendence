@@ -53,7 +53,7 @@ function justReplaced(session: Pick<UserSession, 'previousTokenHash' | 'rotatedA
   return session.previousTokenHash === hash && session.rotatedAt !== null && now.getTime() - session.rotatedAt.getTime() <= REUSE_INTERVAL_MS;
 }
 
-// One place that starts, renews and ends logins. Password login and 42 login both end in start() + setRefreshCookie().
+// Password login, 42 login and invite sign-up all end in start() + setRefreshCookie().
 @Injectable()
 export class SessionsService {
   constructor(
@@ -69,7 +69,7 @@ export class SessionsService {
     return this.jwt.signAsync(mustChangePassword ? { sub: userId, mustChangePassword: true } : { sub: userId });
   }
 
-  // A fresh access token after the password changed, without the flag.
+  // Reads the flag from the account, so after a password change the new token no longer carries it.
   async issueAccessToken(userId: string, manager?: EntityManager): Promise<string> {
     const user = await this.users.findById(userId, manager);
     return this.signAccessToken(userId, user?.mustChangePassword === true);

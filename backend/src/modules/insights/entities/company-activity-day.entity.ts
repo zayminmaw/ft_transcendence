@@ -10,7 +10,7 @@ export class CompanyActivityDay {
   @PrimaryColumn({ name: 'user_id', type: 'bigint', unsigned: true })
   userId!: string;
 
-  // YYYY-MM-DD, kept as text so no time zone can move it to another day.
+  // A YYYY-MM-DD string rather than a Date, so no time zone can move it to another day.
   @PrimaryColumn({ type: 'date' })
   day!: string;
 

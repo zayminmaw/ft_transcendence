@@ -3,20 +3,17 @@ import { tenantQueryKey } from '@utils/query-keys';
 import { apiRequest } from '@services/api-client';
 import type { Client, ClientValues } from '../api';
 
-// Creating, editing, archiving and reactivating clients. Each change refreshes every client answer, so the list and
-// the details never show stale data.
+// Every change invalidates all client queries, so the list and the details both refresh.
 export function useClientMutations() {
 	const queryClient = useQueryClient();
 	const refreshClients = () =>
 		queryClient.invalidateQueries({ queryKey: tenantQueryKey('clients') });
 
-	// POST /api/clients
 	const create = useMutation({
 		mutationFn: (values: ClientValues) =>
 			apiRequest<Client>('clients', { method: 'POST', body: JSON.stringify(values) }),
 		onSuccess: refreshClients,
 	});
-	// PATCH /api/clients/:id
 	const update = useMutation({
 		mutationFn: ({ clientId, values }: { clientId: string; values: ClientValues }) =>
 			apiRequest<Client>(`clients/${encodeURIComponent(clientId)}`, {
@@ -25,7 +22,6 @@ export function useClientMutations() {
 			}),
 		onSuccess: refreshClients,
 	});
-	// POST /api/clients/:id/archive or /reactivate
 	const setActive = useMutation({
 		mutationFn: ({ clientId, active }: { clientId: string; active: boolean }) =>
 			apiRequest<Client>(

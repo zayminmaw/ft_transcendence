@@ -1,4 +1,3 @@
-// One `storage_files` row, as the repository returns it.
 export interface FileRecord {
   id: string;
   // null: the file belongs to an account, not a company (e.g. a profile picture).
