@@ -2,8 +2,7 @@ import type { AssetChanges, AssetRecord } from './types/asset';
 
 export type RuleRefusal = 'checked_out' | 'already_checked_out' | 'not_checked_out' | 'decommissioned';
 
-// Pure, so the repository applies them under its row lock and the HTTP tests' fake repository applies the very same
-// rules.
+// Pure, so the repository can apply them under its row lock.
 
 // What an edit really changes: fields equal to the saved values are dropped. An asset a driver has can't be
 // decommissioned until it's checked in.

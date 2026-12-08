@@ -97,7 +97,7 @@ These are responsibility boundaries, not a requirement to split the modular mono
 
 ## Evidence reviewed
 
-The review covered all files present in `.docs/` before this draft, the root product/README references, executable schema and subsequent migrations, backend domain controllers/services/repositories/guards, and the relevant frontend routes, API consumers, state, and sample parcel flows. Existing HTTP and database test cases were inspected as behavioral evidence. No build, application tests, database migrations, or live integrations were run for this documentation-only change.
+The review covered all files present in `.docs/` before this draft, the root product/README references, executable schema and subsequent migrations, backend domain controllers/services/repositories/guards, and the relevant frontend routes, API consumers, state, and sample parcel flows. No build, database migrations, or live integrations were run for this documentation-only change.
 
 | Existing reference | Use in this draft |
 | --- | --- |

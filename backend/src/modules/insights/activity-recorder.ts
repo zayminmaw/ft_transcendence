@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { InsightsRepository } from './insights.repository';
 
-// A test swaps in a clock to cross UTC midnight.
+// Optional clock override; defaults to the current time.
 export const ACTIVITY_NOW = Symbol('ACTIVITY_NOW');
 
 // Rows older than this many days are deleted.

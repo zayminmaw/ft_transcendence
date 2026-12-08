@@ -8,7 +8,7 @@ const DAY_MS = 86_400_000;
 // the answer, with zeros where nothing happened, so the page never has gaps to fill.
 @Injectable()
 export class SigninsService {
-  // `now` is only here so a test can fix today.
+  // `now` can be overridden to fix what counts as today.
   constructor(
     private readonly repository: SigninsRepository,
     @Optional() private readonly now: () => Date = () => new Date(),

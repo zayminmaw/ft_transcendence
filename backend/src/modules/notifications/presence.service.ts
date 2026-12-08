@@ -7,7 +7,7 @@ import { OrganizationMembersService } from '../organizations';
 import { PresenceRegistry } from './presence.registry';
 import { organizationRoom, userRoom } from './rooms';
 
-// How long a person stays online after their last connection closes. A test sets a short one.
+// How long a person stays online after their last connection closes (optional override).
 export const PRESENCE_GRACE_MS = Symbol('PRESENCE_GRACE_MS');
 
 // Who is online, per company, and who hears about it. Presence is only in memory; the status a viewer sees is
