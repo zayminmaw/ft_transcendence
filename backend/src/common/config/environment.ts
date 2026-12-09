@@ -6,7 +6,7 @@ const optionalText = z.string().optional().transform((value) => value || undefin
 export const environmentSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
-  CORS_ORIGIN: z.url().default('http://localhost:5173'),
+  CORS_ORIGIN: z.url({ protocol: /^https?$/ }).default('http://localhost:5173').transform((value) => new URL(value).origin),
   DB_HOST: z.string().min(1),
   DB_PORT: z.coerce.number().int().min(1).max(65535).default(3306),
   DB_USER: z.string().min(1),
