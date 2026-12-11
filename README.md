@@ -45,7 +45,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
 *(Optional — 42 OAuth 2.0)* To enable **Log in with 42**, register these redirect URIs in your 42 Intra application and set `FORTYTWO_APP_ID` and `FORTYTWO_APP_SECRET` in `.env`:
 
-- `https://localhost/api/auth/42/callback` (Docker HTTPS stack)
+- `https://localhost:<PORT>/api/auth/42/callback` (Docker HTTPS stack)
 - `http://localhost:5173/api/auth/42/callback` (hot-reload development)
 
 ### 2. Run with Docker (Single Command — HTTPS Production Stack)
