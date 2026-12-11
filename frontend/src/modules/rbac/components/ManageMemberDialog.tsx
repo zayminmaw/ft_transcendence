@@ -71,7 +71,7 @@ export function ManageMemberDialog({
 	let description = t('manage.description', { company });
 	let body = null;
 	let actions = (
-		<>
+		<div className="grid w-full grid-cols-2 gap-2 [&>.btn]:h-auto [&>.btn]:min-h-10 [&>.btn]:min-w-0 [&>.btn]:py-2 [&>.btn]:whitespace-normal">
 			{close}
 			<button
 				type="button"
@@ -93,7 +93,7 @@ export function ManageMemberDialog({
 			<Button onClick={() => setStep('confirmActive')}>
 				{member.isActive ? t('manage.deactivate') : t('manage.reactivate')}
 			</Button>
-		</>
+		</div>
 	);
 
 	if (step === 'changeRole') {
@@ -224,7 +224,7 @@ export function ManageMemberDialog({
 			dismissible={step !== 'password' && !busy}
 		>
 			{step === 'details' && (
-				<dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+				<dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-sm [&>dd]:wrap-anywhere">
 					<dt className="text-[var(--color-slate)]">{t('manage.email')}</dt>
 					<dd>{member.email}</dd>
 					<dt className="text-[var(--color-slate)]">{t('manage.role')}</dt>
