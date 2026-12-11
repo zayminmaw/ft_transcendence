@@ -60,7 +60,7 @@ Verify container health:
 docker compose ps
 ```
 
-- **Application (HTTPS):** `https://localhost` (`http://localhost:8080` automatically redirects `301` to HTTPS; change `FRONTEND_PORT` / `FRONTEND_HTTPS_PORT` in `.env` if ports are occupied on your host).
+- **Application (HTTPS):** `https://localhost`. The HTTP port (`FRONTEND_PORT`, default `8080`) redirects to the HTTPS port (`FRONTEND_HTTPS_PORT`, default `443`). If you change the HTTPS port, the redirect and default backend origin follow it. Include the port in your registered 42 callback URL if you use 42 login.
 - **API Liveness / Readiness:** `https://localhost/api/health` and `https://localhost/api/health/ready` (use `curl -k` with the auto-generated local self-signed certificate).
 - NGINX terminates TLS 1.2/1.3 and proxies `/api/` and `/socket.io/` to the internal NestJS backend; only NGINX ports are published to `127.0.0.1`. MariaDB and the backend run on the isolated `transcend_net` bridge network.
 - A one-shot `migrate` service applies all 23 TypeORM migrations automatically before the backend starts.

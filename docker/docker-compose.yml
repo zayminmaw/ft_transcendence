@@ -3,7 +3,7 @@ name: transcend
 x-backend-environment: &backend-environment
   NODE_ENV: production
   PORT: 3000
-  CORS_ORIGIN: ${CORS_ORIGIN:-https://localhost}
+  CORS_ORIGIN: ${CORS_ORIGIN:-https://localhost:${FRONTEND_HTTPS_PORT:-443}}
   DB_HOST: mariadb
   DB_PORT: 3306
   DB_USER: ${DB_USER:-transcend_user}
@@ -61,7 +61,7 @@ services:
         condition: service_completed_successfully
     networks: [transcend_net]
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT + '/api/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 10s
       timeout: 5s
       retries: 6
@@ -74,6 +74,8 @@ services:
       args:
         VITE_API_BASE_URL: /api
     restart: unless-stopped
+    environment:
+      FRONTEND_HTTPS_PORT: ${FRONTEND_HTTPS_PORT:-443}
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-8080}:80"
       - "127.0.0.1:${FRONTEND_HTTPS_PORT:-443}:443"

@@ -18,6 +18,7 @@ services:
     build:
       target: development
     environment:
+      FRONTEND_HTTPS_PORT: !reset null
       API_PROXY_TARGET: http://backend:3000
       VITE_API_BASE_URL: /api
       WATCH_USE_POLLING: "true"
